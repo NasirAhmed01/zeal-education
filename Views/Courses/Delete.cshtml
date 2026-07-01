@@ -1,0 +1,428 @@
+@model ZealEducationManager.Models.Course
+
+@{
+    ViewData["Title"] = "Delete Course";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --deep-purple: #361a5e;
+        --warning-red: #dc3545;
+        --danger-dark: #b02a37;
+        --danger-soft: #fff8f8;
+        --soft-bg: #faf8ff;
+        --border-purple: #e6def5;
+        --gray-dark: #212529;
+        --gray-soft: #6c757d;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(145deg, #f9f8ff 0%, #f2effa 100%);
+        margin: 0;
+        padding: 30px;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .container {
+        max-width: 800px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    /* ===== DELETE HEADER - DARK GRADIENT ===== */
+    .delete-header {
+        background: linear-gradient(145deg, #1a1e24, #2a2e35, #4a1f8c, #6f42c1);
+        padding: 40px 44px;
+        border-radius: 32px;
+        color: white;
+        box-shadow: 0 25px 45px -12px rgba(0,0,0,0.4);
+        position: relative;
+        overflow: hidden;
+        animation: slideDown 0.6s ease-out;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+        .delete-header::before {
+            content: "";
+            position: absolute;
+            bottom: -70px;
+            left: -60px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(220,53,69,0.1) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .delete-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .delete-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+    /* ===== DELETE CARD - OVERLAP EFFECT ===== */
+    .delete-card {
+        border: none;
+        border-radius: 32px;
+        background: white;
+        box-shadow: 0 30px 50px -20px rgba(0,0,0,0.15);
+        overflow: hidden;
+        margin-top: -36px;
+        position: relative;
+        z-index: 20;
+        animation: slideUp 0.6s ease-out 0.2s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+        border: 1px solid rgba(255,255,255,0.7);
+        backdrop-filter: blur(4px);
+    }
+
+        .delete-card:hover {
+            box-shadow: 0 35px 60px -20px rgba(220,53,69,0.15);
+            transform: translateY(-4px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+    /* ===== CARD ACCENT LINE ===== */
+    .card-accent-line {
+        height: 8px;
+        background: linear-gradient(90deg, var(--warning-red), #e83e4a, var(--primary-purple), #8a5fd8);
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .card-accent-line::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+    @@keyframes shimmer {
+        100% {
+            left: 100%;
+        }
+    }
+
+    /* ===== CARD BODY ===== */
+    .card-body {
+        padding: 40px 44px;
+    }
+
+    /* ===== COURSE DETAILS ===== */
+    .course-details {
+        margin-top: 28px;
+        margin-bottom: 32px;
+        background: linear-gradient(145deg, #faf9ff, #f8f7fc);
+        padding: 28px 32px;
+        border-radius: 24px;
+        border: 1px solid #f0ecf5;
+    }
+
+        .course-details dl {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px 32px;
+            margin-bottom: 0;
+        }
+
+        .course-details dt {
+            color: var(--primary-purple);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .course-details dd {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e1e2c;
+            margin-bottom: 0;
+            padding-left: 0; /* Reset default padding */
+            line-height: 1.3;
+        }
+
+    /* ===== CUSTOM ALERTS ===== */
+    .alert-purple-danger {
+        background: linear-gradient(145deg, #fff8f8, #fff0f0);
+        border-left: 6px solid var(--warning-red);
+        border-radius: 20px;
+        color: #4a4a5e;
+        padding: 24px 28px;
+        margin-bottom: 32px;
+        box-shadow: 0 8px 18px -8px rgba(220,53,69,0.1);
+        border-top: 1px solid rgba(220,53,69,0.08);
+        border-right: 1px solid rgba(220,53,69,0.08);
+        border-bottom: 1px solid rgba(220,53,69,0.08);
+    }
+
+    /* ===== ACTION BUTTONS ===== */
+    .btn-cancel {
+        background: white;
+        border: 2px solid #e4dcf0;
+        color: #6b5f85;
+        padding: 14px 38px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        text-decoration: none;
+    }
+
+        .btn-cancel:hover {
+            background: #f8f4ff;
+            border-color: var(--primary-purple);
+            color: var(--dark-purple);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -10px rgba(111,66,193,0.2);
+        }
+
+    .btn-delete-confirm {
+        background: linear-gradient(145deg, #dc3545, #c82333, #b02a37);
+        color: white;
+        border: none;
+        padding: 14px 44px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 0.03em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        box-shadow: 0 14px 24px -8px rgba(220,53,69,0.4);
+        border: 1px solid rgba(255,255,255,0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-delete-confirm::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-delete-confirm:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 22px 32px -10px rgba(176,42,55,0.5);
+            background: linear-gradient(145deg, #c82333, #b02a37, #9a2632);
+            color: white;
+        }
+
+            .btn-delete-confirm:hover::after {
+                left: 100%;
+            }
+
+    /* ===== ANIMATIONS ===== */
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(35px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-35px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            box-shadow: 0 14px 24px -8px rgba(220,53,69,0.4);
+        }
+
+        50% {
+            box-shadow: 0 18px 30px -8px rgba(220,53,69,0.6);
+        }
+    }
+
+    .btn-delete-confirm {
+        animation: pulse 2.5s infinite;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @@media (max-width: 768px) {
+        body {
+            padding: 20px;
+        }
+
+        .delete-header {
+            padding: 32px;
+        }
+
+            .delete-header h2 {
+                font-size: 1.8rem;
+            }
+
+        .delete-card {
+            margin-top: -30px;
+        }
+
+        .card-body {
+            padding: 32px 28px;
+        }
+
+        .course-details dl {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .btn-delete-confirm, .btn-cancel {
+            width: 100%;
+        }
+
+        form.d-flex {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="delete-header d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fas fa-exclamation-triangle me-2 text-warning"></i> Confirm Deletion</h2>
+            <p class="opacity-75 mb-0">Review the course details carefully before removal</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-light rounded-pill px-4 d-none d-md-inline-block">
+            <i class="fas fa-arrow-left me-2"></i> Back to Courses
+        </a>
+    </div>
+
+    <div class="row justify-content-center px-3">
+        <div class="col-lg-8">
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                    <i class="fas fa-times-circle me-2"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="delete-card">
+                <div class="card-accent-line"></div>
+                <div class="card-body p-4 p-lg-5">
+
+                    @if (ViewBag.HasDependencies == true)
+                    {
+                        <!-- Dependency Warning State -->
+                        <div class="alert-purple-danger p-4 mb-4">
+                            <h4 class="fw-bold text-danger mb-2"><i class="fas fa-lock me-2"></i>Action Restricted</h4>
+                            <p class="mb-3">@ViewBag.DependencyMessage</p>
+                            <div class="bg-white p-3 rounded-3 border">
+                                <span class="fw-bold text-dark d-block mb-2">To proceed, you must:</span>
+                                <ul class="mb-0 small text-muted ps-3">
+                                    <li>Manually delete or re-assign all <strong>Associated Batches</strong>.</li>
+                                    <li>Or use the high-level <strong>Force Delete</strong> (Admin privilege required).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <form asp-action="ForceDelete" asp-route-id="@Model.CourseId" method="post">
+                            <div class="alert bg-dark text-white rounded-4 p-4 mb-4 border-0">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-bomb fa-2x text-danger me-3"></i>
+                                    <div>
+                                        <h6 class="fw-bold text-danger mb-1">FORCE DELETE WARNING</h6>
+                                        <p class="small mb-0 opacity-75">This will wipe all batches, student enrollments, and results linked to this course. This cannot be recovered.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-3 flex-column flex-md-row">
+                                <button type="submit" class="btn-delete-confirm flex-grow-1" onclick="return confirm('CRITICAL ACTION: Are you absolutely sure? This cannot be undone.');">
+                                    <i class="fas fa-fire me-2"></i> Execute Force Delete
+                                </button>
+                                <a asp-action="Index" class="btn-cancel flex-grow-1">
+                                    <i class="fas fa-times me-2"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <!-- Standard Delete State -->
+                        <h4 class="fw-bold text-dark mb-4">Are you sure you want to remove this course?</h4>
+
+                        <div class="bg-light p-4 rounded-4 mb-4 border">
+                            <dl class="row course-details mb-0">
+                                <dt class="col-sm-3">Course Code</dt>
+                                <dd class="col-sm-9">@Model.CourseCode</dd>
+
+                                <dt class="col-sm-3">Course Name</dt>
+                                <dd class="col-sm-9">@Model.CourseName</dd>
+
+                                <dt class="col-sm-3">Duration</dt>
+                                <dd class="col-sm-9 text-primary">@Model.DurationMonths Months</dd>
+
+                                <dt class="col-sm-3">Fees Structure</dt>
+                                <dd class="col-sm-9 fw-bold">$@Model.CourseFees.ToString("N2")</dd>
+                            </dl>
+                        </div>
+
+                        <form asp-action="Delete" asp-route-id="@Model.CourseId" method="post" class="d-flex gap-3">
+                            <button type="submit" class="btn-delete-confirm flex-grow-1">
+                                <i class="fas fa-trash-alt me-2"></i> Confirm Delete
+                            </button>
+                            <a asp-action="Index" class="btn-cancel flex-grow-1 text-center">
+                                <i class="fas fa-times me-2"></i> Keep Course
+                            </a>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

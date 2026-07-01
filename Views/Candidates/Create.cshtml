@@ -1,0 +1,205 @@
+﻿@model ZealEducationManager.Models.Candidate
+@{
+    ViewData["Title"] = "Register New Candidate";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --deep-purple: #361a5e;
+        --light-purple: #f6f2ff;
+        --soft-purple: #eae4ff;
+        --border-color: #e0d6f0;
+        --success-green: #0ca678;
+        --gray-text: #4a4a5e;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(145deg, #f9f7ff 0%, #f2effa 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding: 30px;
+    }
+
+    .reg-card {
+        border: none;
+        border-radius: 36px;
+        box-shadow: 0 30px 60px -15px rgba(74, 31, 140, 0.2);
+        background: #ffffff;
+        overflow: hidden;
+        max-width: 860px;
+        margin: 0 auto;
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .reg-header {
+        background: linear-gradient(125deg, #2f1952, #4a1f8c, #6f42c1);
+        padding: 36px 40px;
+        color: white;
+    }
+
+    .breadcrumb-item a {
+        color: #e8deff;
+        text-decoration: none;
+    }
+
+    .breadcrumb-item.active {
+        color: white;
+    }
+
+    .section-divider {
+        border-bottom: 2px solid #f0eafc;
+        margin: 32px 0 28px;
+        position: relative;
+    }
+
+    .section-tag {
+        background: linear-gradient(145deg, #6f42c1, #5a32a0);
+        color: white;
+        padding: 6px 22px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        position: absolute;
+        top: -14px;
+        left: 20px;
+        text-transform: uppercase;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--dark-purple);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        border: 1.8px solid #ece6f5;
+        padding: 12px 15px;
+    }
+
+    .btn-register {
+        background: var(--primary-purple);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+        .btn-register:hover {
+            background: var(--dark-purple);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+    .btn-cancel {
+        background: #f3f0ff;
+        color: var(--primary-purple);
+        padding: 12px 30px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="reg-card">
+        <div class="reg-header">
+            <div class="d-flex align-items-center mb-2">
+                <h2 class="mb-0 fw-bold">Candidate Registration</h2>
+            </div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index")">Candidates</a></li>
+                    <li class="breadcrumb-item active">New Registration</li>
+                </ol>
+            </nav>
+        </div>
+
+        <div class="card-body p-4 p-lg-5">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="section-divider"><span class="section-tag">OFFICE USE</span></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="RegistrationNo" class="form-label">Registration No</label>
+                        <input asp-for="RegistrationNo" class="form-control bg-light fw-bold" value="@ViewBag.NextRegNo" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DateOfJoining" class="form-label">Joining Date</label>
+                        <input asp-for="DateOfJoining" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+
+                <div class="section-divider mt-5"><span class="section-tag">PERSONAL INFORMATION</span></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FirstName" class="form-label"></label>
+                        <input asp-for="FirstName" class="form-control" />
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control" />
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="section-divider mt-5"><span class="section-tag">ACADEMIC ASSIGNMENT</span></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="BatchId" class="form-label">Assign Batch</label>
+                        <select asp-for="BatchId" asp-items="ViewBag.Batches" class="form-select">
+                            <option value="">-- Choose Batch --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label">Initial Status</label>
+                        <select asp-for="Status" class="form-select">
+                            <option value="Active">Active</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-5 d-flex gap-3">
+                    <button type="submit" class="btn btn-register">Confirm Registration</button>
+                    <a href="@Url.Action("Index")" class="btn btn-cancel">Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

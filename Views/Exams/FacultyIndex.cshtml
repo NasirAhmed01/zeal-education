@@ -1,0 +1,186 @@
+﻿@model List<ZealEducationManager.Models.Exam>
+
+@{
+    ViewData["Title"] = "My Exams";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --soft-purple-bg: #f8f6ff;
+    }
+
+    .page-header-title {
+        color: var(--dark-purple);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .purple-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(111, 66, 193, 0.08);
+        background: white;
+    }
+
+    /* Table Styling */
+    .custom-table thead {
+        background-color: var(--primary-purple);
+        color: white;
+    }
+
+        .custom-table thead th {
+            border: none;
+            padding: 15px;
+            font-weight: 600;
+        }
+
+    .custom-table tbody tr {
+        transition: all 0.2s;
+    }
+
+        .custom-table tbody tr:hover {
+            background-color: var(--soft-purple-bg) !important;
+            transform: scale(1.002);
+        }
+
+    /* Badge Styling */
+    .badge-completed {
+        background-color: #28a745; /* Success Green for clarity */
+        color: white;
+        padding: 6px 12px;
+        border-radius: 50px;
+    }
+
+    .badge-pending {
+        background-color: var(--accent-purple);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 50px;
+    }
+
+    /* Button Styling */
+    .btn-create {
+        background: linear-gradient(45deg, var(--primary-purple), var(--accent-purple));
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(111, 66, 193, 0.3);
+    }
+
+        .btn-create:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(111, 66, 193, 0.4);
+        }
+
+    .action-btn-group .btn {
+        border-radius: 8px !important;
+        margin: 0 2px;
+    }
+
+    .btn-outline-purple {
+        color: var(--primary-purple);
+        border: 2px solid var(--primary-purple);
+    }
+
+        .btn-outline-purple:hover {
+            background-color: var(--primary-purple);
+            color: white;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-6">
+            <h2 class="page-header-title">
+                <i class="fas fa-file-invoice-dollar me-2" style="color: var(--primary-purple);"></i> My Scheduled Exams
+            </h2>
+            <p class="text-muted small mb-0">Manage your batch examinations and result entries here.</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="@Url.Action("Create")" class="btn btn-create">
+                <i class="fas fa-plus-circle me-1"></i> Schedule New Exam
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card purple-card p-5 text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar-times fa-4x mb-3 text-muted" style="opacity: 0.3;"></i>
+                <h5 class="text-muted">No exams found.</h5>
+                <p class="mb-0">You haven't scheduled any exams for your batches yet.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card purple-card overflow-hidden">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover custom-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Exam Name</th>
+                                <th>Course</th>
+                                <th>Batch</th>
+                                <th>Date</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-end pe-4">Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var exam in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-dark">@exam.ExamName</td>
+                                    <td>
+                                        <span class="text-muted"><i class="fas fa-book-open me-1 small"></i> @(exam.Course?.CourseName ?? "N/A")</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" style="background: var(--light-purple); color: var(--dark-purple);">
+                                            @(exam.Batch?.BatchName ?? "N/A")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-semibold">@exam.ExamDate.ToString("dd MMM yyyy")</span>
+                                            <small class="text-muted">@exam.ExamTime</small>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (exam.Status == "Completed")
+                                        {
+                                            <span class="badge-completed small"><i class="fas fa-check-circle me-1"></i>@exam.Status</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-pending small"><i class="fas fa-clock me-1"></i>@exam.Status</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group action-btn-group" role="group">
+                                            <a class="btn btn-sm btn-outline-purple" href="@Url.Action("EnterMarks", "Exams", new { id = exam.ExamId })" title="Enter Marks">
+                                                <i class="fas fa-edit me-1"></i> Marks
+                                            </a>
+                                            <a class="btn btn-sm btn-primary" style="background-color: var(--dark-purple); border:none;" href="@Url.Action("ViewResults", "Exams", new { id = exam.ExamId })" title="View Results">
+                                                <i class="fas fa-chart-bar me-1"></i> Results
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

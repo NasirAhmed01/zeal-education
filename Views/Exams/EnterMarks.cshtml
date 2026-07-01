@@ -1,0 +1,275 @@
+@model ZealEducationManager.Models.Exam
+
+@{
+    ViewData["Title"] = "Enter Marks";
+    var existingResults = ViewBag.ExistingResults as List<ZealEducationManager.Models.ExamResult> ?? new List<ZealEducationManager.Models.ExamResult>();
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-bg: #f8f6ff;
+        --accent-purple: #9c27b0;
+        --glass-purple: rgba(111, 66, 193, 0.05);
+    }
+
+    body {
+        background-color: #fdfbff;
+    }
+
+    .page-header {
+        color: var(--dark-purple);
+        font-weight: 800;
+        border-left: 5px solid var(--primary-purple);
+        padding-left: 15px;
+    }
+
+    /* Info Card Styling */
+    .info-card {
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ffffff 0%, var(--light-bg) 100%);
+        box-shadow: 0 4px 15px rgba(111, 66, 193, 0.08);
+    }
+
+    .info-card-header {
+        background-color: var(--primary-purple);
+        color: white;
+        font-weight: 600;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .info-label {
+        color: #7d7d7d;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .info-value {
+        color: var(--dark-purple);
+        font-weight: 700;
+    }
+
+    /* Table Styling */
+    .main-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .table thead {
+        background-color: var(--primary-purple);
+        color: white;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: var(--glass-purple);
+    }
+
+    .marks-input {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-weight: 700;
+        color: var(--primary-purple);
+        transition: all 0.2s;
+    }
+
+        .marks-input:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 0.2rem rgba(156, 39, 176, 0.15);
+        }
+
+    .percentage-badge {
+        background-color: var(--light-bg);
+        color: var(--primary-purple);
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-weight: bold;
+        display: inline-block;
+    }
+
+    .btn-save {
+        background: linear-gradient(45deg, var(--dark-purple), var(--primary-purple));
+        border: none;
+        padding: 12px 35px;
+        border-radius: 10px;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(111, 66, 193, 0.3);
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(111, 66, 193, 0.4);
+            color: white;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="page-header"><i class="fas fa-pen-nib me-2"></i>Enter Marks: @Model.ExamName</h2>
+    </div>
+
+    <div class="card info-card mb-4">
+        <div class="card-header info-card-header">
+            <i class="fas fa-info-circle me-2"></i>Exam Overview
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3 col-6">
+                    <div class="info-label">Course</div>
+                    <div class="info-value">@Model.Course?.CourseName</div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="info-label">Batch</div>
+                    <div class="info-value">@Model.Batch?.BatchName</div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="info-label">Date</div>
+                    <div class="info-value">@Model.ExamDate.ToString("dd MMM, yyyy")</div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="info-label">Passing / Total</div>
+                    <div class="info-value text-success">@Model.PassingMarks <span class="text-muted">/</span> @Model.TotalMarks</div>
+                </div>
+                <div class="col-md-3 col-12">
+                    <div class="info-label">Status</div>
+                    <span class="badge bg-soft-purple text-primary" style="background: var(--light-bg);">Active Entry</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="EnterMarks" method="post">
+        <input type="hidden" name="examId" value="@Model.ExamId" />
+
+        <div class="card main-card">
+            <div class="card-body p-0">
+                @if (Model.Batch?.Candidates != null && Model.Batch.Candidates.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">#</th>
+                                    <th>Student Details</th>
+                                    <th style="width: 180px;">Marks Obtained</th>
+                                    <th style="width: 120px;">Grade</th>
+                                    <th style="width: 150px;">Status</th>
+                                    <th class="text-center">Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int index = 1;
+                                    foreach (var candidate in Model.Batch.Candidates.OrderBy(c => c.FirstName))
+                                    {
+                                        var existingResult = existingResults.FirstOrDefault(r => r.CandidateId == candidate.CandidateId);
+                                        var marks = existingResult?.MarksObtained ?? 0;
+                                        var grade = existingResult?.Grade ?? "";
+                                        var status = existingResult?.Status ?? "";
+
+                                        <tr>
+                                            <td class="ps-4 text-muted">@index</td>
+                                            <td>
+                                                <div class="fw-bold text-dark">@candidate.FullName</div>
+                                                <small class="text-muted">Reg: @candidate.RegistrationNo</small>
+                                            </td>
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number"
+                                                           name="marks[@candidate.CandidateId]"
+                                                           class="form-control marks-input"
+                                                           min="0"
+                                                           max="@Model.TotalMarks"
+                                                           step="0.01"
+                                                           value="@marks"
+                                                           data-candidate="@candidate.CandidateId"
+                                                           data-total="@Model.TotalMarks"
+                                                           data-passing="@Model.PassingMarks"
+                                                           required />
+                                                    <span class="input-group-text bg-white border-start-0 text-muted">/@Model.TotalMarks</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <select name="grades[@candidate.CandidateId]" class="form-select form-select-sm grade-select" data-candidate="@candidate.CandidateId">
+                                                    <option value="">-</option>
+                                                    @foreach (var g in new[] { "A+", "A", "B+", "B", "C+", "C", "D", "F" })
+                                                    {
+                                                        <option value="@g" selected="@(grade == g ? "selected" : null)">@g</option>
+                                                    }
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select name="statuses[@candidate.CandidateId]" class="form-select form-select-sm status-select" data-candidate="@candidate.CandidateId" required>
+                                                    <option value="Pass" selected="@(status == "Pass" ? "selected" : null)">Pass</option>
+                                                    <option value="Fail" selected="@(status == "Fail" ? "selected" : null)">Fail</option>
+                                                    <option value="Absent" selected="@(status == "Absent" ? "selected" : null)">Absent</option>
+                                                </select>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="percentage-badge percentage-display" data-candidate="@candidate.CandidateId">
+                                                    @(Model.TotalMarks > 0 ? Math.Round((marks / Model.TotalMarks) * 100, 2) : 0)%
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        index++;
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="p-4 bg-light border-top text-end">
+                        <button type="submit" class="btn btn-save text-white">
+                            <i class="fas fa-check-circle me-2"></i>Finalize & Save Marks
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="p-5 text-center">
+                        <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+                        <p class="h5 text-muted">No students found in this batch.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-calculate logic (Wahi purani functional script, themes ke saath compatible)
+        document.querySelectorAll('.marks-input').forEach(input => {
+            input.addEventListener('input', function() {
+                const candidateId = this.dataset.candidate;
+                const marksObtained = parseFloat(this.value) || 0;
+                const totalMarks = parseFloat(this.dataset.total);
+                const passingMarks = parseFloat(this.dataset.passing);
+
+                const percentage = totalMarks > 0 ? (marksObtained / totalMarks) * 100 : 0;
+                const percentageDisplay = document.querySelector(`.percentage-display[data-candidate="${candidateId}"]`);
+                if (percentageDisplay) percentageDisplay.textContent = percentage.toFixed(2) + '%';
+
+                const statusSelect = document.querySelector(`.status-select[data-candidate="${candidateId}"]`);
+                if (statusSelect && marksObtained > 0) {
+                    statusSelect.value = marksObtained >= passingMarks ? 'Pass' : 'Fail';
+                }
+
+                const gradeSelect = document.querySelector(`.grade-select[data-candidate="${candidateId}"]`);
+                if (gradeSelect && marksObtained > 0) {
+                    if (percentage >= 90) gradeSelect.value = 'A+';
+                    else if (percentage >= 80) gradeSelect.value = 'A';
+                    else if (percentage >= 70) gradeSelect.value = 'B+';
+                    else if (percentage >= 60) gradeSelect.value = 'B';
+                    else if (percentage >= 50) gradeSelect.value = 'C+';
+                    else if (percentage >= 40) gradeSelect.value = 'C';
+                    else if (percentage >= 33) gradeSelect.value = 'D';
+                    else gradeSelect.value = 'F';
+                }
+            });
+        });
+    </script>
+}

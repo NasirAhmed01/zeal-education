@@ -1,0 +1,205 @@
+﻿@model ZealEducationManager.Models.Exam
+@{
+    ViewData["Title"] = "Schedule Exam";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --soft-purple-bg: #f8f6ff;
+    }
+
+    body {
+        background-color: #fdfbff;
+    }
+
+    .purple-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(111, 66, 193, 0.1);
+        background: #ffffff;
+    }
+
+    .page-title {
+        color: var(--dark-purple);
+        font-weight: 800;
+    }
+
+    .form-label {
+        color: var(--dark-purple);
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid var(--light-purple);
+        border-radius: 10px;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25rem rgba(111, 66, 193, 0.1);
+            outline: none;
+        }
+
+    .input-group-text {
+        background-color: var(--light-purple);
+        border: 2px solid var(--light-purple);
+        color: var(--primary-purple);
+        font-weight: 600;
+    }
+
+    .btn-purple {
+        background: linear-gradient(45deg, var(--primary-purple), var(--accent-purple));
+        border: none;
+        color: white;
+        padding: 12px 35px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(111, 66, 193, 0.4);
+            color: white;
+        }
+
+    .btn-light-custom {
+        background-color: var(--soft-purple-bg);
+        color: var(--primary-purple);
+        border: none;
+        font-weight: 600;
+    }
+
+        .btn-light-custom:hover {
+            background-color: var(--light-purple);
+        }
+
+    .back-link {
+        color: var(--primary-purple);
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+        .back-link:hover {
+            color: var(--dark-purple);
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="page-title"><i class="fas fa-calendar-plus me-2 text-primary"></i>Schedule New Exam</h2>
+                    <p class="text-muted mb-0">Fill in the details below to set up a new examination.</p>
+                </div>
+                <a asp-action="FacultyIndex" class="back-link">
+                    <i class="fas fa-chevron-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+
+            <div class="card purple-card">
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="FacultyCreate" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label asp-for="ExamName" class="form-label">Exam Title / Name</label>
+                                <input asp-for="ExamName" class="form-control form-control-lg" placeholder="e.g. Final Semester Theory" />
+                                <span asp-validation-for="ExamName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="CourseId" class="form-label">Course</label>
+                                <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select">
+                                    <option value="">-- Select Course --</option>
+                                </select>
+                                <span asp-validation-for="CourseId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="BatchId" class="form-label">Assigned Batch</label>
+                                <select asp-for="BatchId" asp-items="ViewBag.Batches" class="form-select">
+                                    <option value="">-- Select Your Batch --</option>
+                                </select>
+                                <span asp-validation-for="BatchId" class="text-danger small"></span>
+                                <div class="form-text mt-2"><i class="fas fa-info-circle me-1"></i> Only batches assigned to you are listed.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="ExamDate" class="form-label">Exam Date</label>
+                                <input asp-for="ExamDate" class="form-control" type="date" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="ExamDate" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="ExamTime" class="form-label">Start Time</label>
+                                <input asp-for="ExamTime" class="form-control" type="time" />
+                                <span asp-validation-for="ExamTime" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Duration" class="form-label">Duration</label>
+                                <div class="input-group">
+                                    <input asp-for="Duration" class="form-control" type="number" placeholder="120" />
+                                    <span class="input-group-text">min</span>
+                                </div>
+                                <span asp-validation-for="Duration" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="TotalMarks" class="form-label">Total Marks</label>
+                                <input asp-for="TotalMarks" class="form-control" type="number" step="0.5" placeholder="100" />
+                                <span asp-validation-for="TotalMarks" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="PassingMarks" class="form-label">Passing Marks</label>
+                                <input asp-for="PassingMarks" class="form-control" type="number" step="0.5" placeholder="33" />
+                                <span asp-validation-for="PassingMarks" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-5 border-purple opacity-25">
+
+                        <div class="d-flex flex-column flex-md-row justify-content-md-end gap-3">
+                            <button type="reset" class="btn btn-light-custom px-4 order-2 order-md-1">
+                                <i class="fas fa-undo me-2"></i>Reset Form
+                            </button>
+                            <button type="submit" class="btn btn-purple px-5 order-1 order-md-2 shadow-sm">
+                                <i class="fas fa-calendar-check me-2"></i>Schedule Exam
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const totalInput = document.querySelector('input[name="TotalMarks"]');
+        const passingInput = document.querySelector('input[name="PassingMarks"]');
+
+        passingInput.addEventListener('change', function() {
+            const total = parseFloat(totalInput.value);
+            const passing = parseFloat(this.value);
+
+            if (total && passing > total) {
+                alert("Opps! Passing marks total marks se zyada nahi ho sakte.");
+                this.value = total;
+            }
+        });
+    </script>
+}

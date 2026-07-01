@@ -1,0 +1,184 @@
+﻿@model ZealEducationManager.Models.Batch
+
+@{
+    ViewData["Title"] = "Students in " + Model.BatchName;
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --bg-soft: #fcfaff;
+    }
+
+    body {
+        background-color: var(--bg-soft);
+    }
+
+    /* Header Styling */
+    .batch-info-card {
+        background: linear-gradient(135deg, var(--dark-purple), var(--primary-purple));
+        border: none;
+        border-radius: 15px;
+        color: white;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 25px rgba(111, 66, 193, 0.15);
+    }
+
+    .batch-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        opacity: 0.8;
+        font-weight: 600;
+    }
+
+    /* Table Container */
+    .student-list-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+        overflow: hidden;
+        border: none;
+    }
+
+    .custom-thead {
+        background-color: var(--light-purple);
+        color: var(--dark-purple);
+    }
+
+        .custom-thead th {
+            border: none;
+            padding: 15px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+    /* Row Styling */
+    .student-row {
+        transition: 0.3s;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+        .student-row:hover {
+            background-color: rgba(111, 66, 193, 0.05) !important;
+        }
+
+    .reg-no {
+        background: var(--light-purple);
+        color: var(--primary-purple);
+        font-weight: bold;
+        font-family: 'Courier New', monospace;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+    }
+
+    /* Badges */
+    .status-badge-approved {
+        background-color: #e6f9f0;
+        color: #2dce89;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+    }
+
+    .status-badge-pending {
+        background-color: #fff4e5;
+        color: #ff9800;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+    }
+
+    .avatar-sm {
+        width: 35px;
+        height: 35px;
+        background: var(--primary-purple);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 12px;
+    }
+</style>
+
+<div class="container-fluid py-4 px-md-5">
+
+    <div class="batch-info-card d-flex justify-content-between align-items-center">
+        <div>
+            <div class="batch-label">Current Batch Enrollment</div>
+            <h2 class="fw-bold mb-1">@Model.BatchName</h2>
+            <p class="mb-0"><i class="fas fa-book-reader me-2"></i>Course: <strong>@Model.Course?.CourseName</strong></p>
+        </div>
+        <div class="text-end d-none d-md-block">
+            <div class="h1 mb-0 fw-bold">@Model.Candidates.Count(c => c.IsActive)</div>
+            <div class="small opacity-75 text-uppercase">Active Students</div>
+        </div>
+    </div>
+
+    <div class="card student-list-container">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="custom-thead">
+                        <tr>
+                            <th class="ps-4">Student Name</th>
+                            <th>Registration No</th>
+                            <th>Email Address</th>
+                            <th>Phone</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in Model.Candidates.Where(c => c.IsActive))
+                        {
+                            <tr class="student-row">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm">@student.FirstName.Substring(0, 1)</div>
+                                        <div class="fw-bold text-dark">@student.FirstName @student.LastName</div>
+                                    </div>
+                                </td>
+                                <td><span class="reg-no">@student.RegistrationNo</span></td>
+                                <td>
+                                    <span class="text-muted"><i class="far fa-envelope me-2"></i>@student.Email</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted"><i class="fas fa-phone-alt me-2 small"></i>@student.Phone</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (student.Status == "Approved")
+                                    {
+                                        <span class="status-badge-approved">
+                                            <i class="fas fa-check-circle me-1"></i>Approved
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge-pending">
+                                            <i class="fas fa-clock me-1"></i>@student.Status
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-center">
+        <a asp-action="MyBatches" class="btn btn-link text-primary text-decoration-none fw-bold">
+            <i class="fas fa-chevron-left me-2"></i>Back to My Batches
+        </a>
+    </div>
+</div>

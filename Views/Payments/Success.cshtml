@@ -1,0 +1,508 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Payment Successful";
+}
+
+<script src="https://unpkg.com/@@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+    :root {
+        --primary-purple: #6c63ff;
+        --dark-purple: #4f46e5;
+        --deep-purple: #3c34b0;
+        --light-purple: #e9e6ff;
+        --bg-light: #f5f7ff;
+        --success-green: #10b981;
+        --gray-soft: #6b7280;
+        --white-glass: rgba(255, 255, 255, 0.9);
+    }
+
+    body {
+        background: linear-gradient(145deg, #f4f7fe 0%, #edf0fa 100%);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+    }
+
+    /* ===== SUCCESS CARD - PREMIUM ===== */
+    .success-card {
+        border-radius: 40px;
+        background: #ffffff;
+        box-shadow: 0 30px 70px -15px rgba(108, 99, 255, 0.18);
+        border: none;
+        overflow: hidden;
+        animation: slideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto;
+        position: relative;
+    }
+
+        .success-card::before {
+            content: "✓";
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 12rem;
+            font-weight: 800;
+            color: rgba(108, 99, 255, 0.03);
+            transform: rotate(15deg);
+            font-family: sans-serif;
+            pointer-events: none;
+        }
+
+    /* ===== SUCCESS HEADER ===== */
+    .success-header {
+        background: linear-gradient(145deg, #6c63ff, #584ee6, #4f46e5);
+        padding: 36px 40px 30px;
+        color: white;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .success-header::after {
+            content: "";
+            position: absolute;
+            bottom: -50px;
+            left: -30px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+
+        .success-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            z-index: 2;
+        }
+
+            .success-header h1::before {
+                content: "✅";
+                font-size: 2.2rem;
+                filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+            }
+
+        .success-header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+            letter-spacing: 0.3px;
+        }
+
+    /* ===== RECEIPT BOX - GLASS MORPHISM ===== */
+    .receipt-box {
+        background: rgba(249, 249, 255, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-left: 6px solid var(--primary-purple);
+        border-radius: 24px;
+        padding: 28px 32px;
+        margin: 28px 32px;
+        box-shadow: 0 8px 25px -8px rgba(108, 99, 255, 0.12);
+        border: 1px solid rgba(108, 99, 255, 0.1);
+        border-left-width: 6px;
+        transition: all 0.25s ease;
+    }
+
+        .receipt-box:hover {
+            background: white;
+            border-left-color: #4f46e5;
+            box-shadow: 0 15px 35px -10px rgba(108, 99, 255, 0.2);
+            transform: scale(1.01);
+        }
+
+    /* ===== RECEIPT ROWS ===== */
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px dashed #e2e8f0;
+    }
+
+        .receipt-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .receipt-row:first-child {
+            padding-top: 0;
+        }
+
+    .receipt-label {
+        color: #4b5563;
+        font-size: 0.9rem;
+        font-weight: 550;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .receipt-value {
+        font-weight: 750;
+        color: #1e1e2c;
+        font-size: 1.1rem;
+    }
+
+        .receipt-value.total {
+            font-size: 1.4rem;
+            color: var(--primary-purple);
+        }
+
+    /* ===== STATUS BADGE ===== */
+    .status-badge {
+        background: linear-gradient(145deg, #e2f0e6, #d4ecdc);
+        color: #0b6e4f;
+        padding: 6px 18px;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+        .status-badge::before {
+            content: "●";
+            font-size: 1rem;
+            color: #10b981;
+        }
+
+    /* ===== BUTTONS - PREMIUM ===== */
+    .btn-purple {
+        background: linear-gradient(145deg, #6c63ff, #554be6, #4f46e5);
+        color: white;
+        border: none;
+        padding: 16px 36px;
+        border-radius: 50px;
+        font-weight: 650;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        box-shadow: 0 12px 25px -8px rgba(108, 99, 255, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        width: 100%;
+        margin-top: 8px;
+    }
+
+        .btn-purple:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 22px 35px -10px rgba(79, 70, 229, 0.5);
+            background: linear-gradient(145deg, #5f57e0, #4a41ce, #413ac0);
+            color: white;
+        }
+
+        .btn-purple i {
+            font-size: 1.1rem;
+        }
+
+        .btn-purple.secondary {
+            background: white;
+            color: var(--primary-purple);
+            border: 2px solid #e0e7ff;
+            box-shadow: none;
+        }
+
+            .btn-purple.secondary:hover {
+                background: #f5f3ff;
+                border-color: var(--primary-purple);
+                transform: translateY(-3px);
+                box-shadow: 0 12px 20px -8px rgba(108, 99, 255, 0.2);
+            }
+
+    /* ===== TEXT UTILITIES ===== */
+    .text-purple {
+        color: var(--primary-purple);
+        font-weight: 600;
+    }
+
+    .text-success {
+        color: #10b981;
+        font-weight: 600;
+    }
+
+    .text-muted {
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+        margin: 24px 0;
+    }
+
+    /* ===== FOOTER ACTIONS ===== */
+    .action-group {
+        display: flex;
+        gap: 16px;
+        margin: 16px 32px 32px;
+    }
+
+        .action-group .btn-purple {
+            flex: 1;
+            margin-top: 0;
+        }
+
+    /* ===== ANIMATION ===== */
+    @@keyframes slideUp {
+        0% {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.2);
+        }
+
+        50% {
+            box-shadow: 0 0 20px 5px rgba(108, 99, 255, 0.4);
+        }
+    }
+
+    /* ===== PRINT STYLES ===== */
+    @@media print {
+        .btn,
+        .btn-purple,
+        lottie-player,
+        .success-header::after,
+        .success-card::before {
+            display: none !important;
+        }
+
+        .success-card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+            border-radius: 16px;
+            animation: none;
+        }
+
+        .receipt-box {
+            box-shadow: none;
+            border: 1px solid #ccc;
+            border-left: 6px solid #6c63ff;
+            backdrop-filter: none;
+            background: #fafafa;
+        }
+
+        .success-header {
+            background: #6c63ff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @@media (max-width: 640px) {
+        body {
+            padding: 16px;
+        }
+
+        .success-header {
+            padding: 28px 24px;
+        }
+
+            .success-header h1 {
+                font-size: 2rem;
+            }
+
+        .receipt-box {
+            margin: 20px;
+            padding: 22px;
+        }
+
+        .action-group {
+            flex-direction: column;
+            margin: 16px 20px 28px;
+        }
+
+        .btn-purple {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+   @@media (max-width: 480px) {
+        .success-header h1 {
+            font-size: 1.7rem;
+        }
+
+        .receipt-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .receipt-value {
+            width: 100%;
+            padding-left: 20px;
+        }
+    }
+
+    /* ===== CONFETTI EFFECT (subtle) ===== */
+    .confetti-dots {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        opacity: 0.4;
+    }
+
+    /* ===== LOTTIE PLAYER ADJUSTMENT ===== */
+    lottie-player {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 10px;
+    }
+
+    /* ===== CUSTOM SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f1fd;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #b1a6f0;
+        border-radius: 20px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8f82e5;
+        }
+
+    /* ===== ICON FALLBACKS ===== */
+    .btn-download::before {
+        content: "📄";
+        margin-right: 8px;
+    }
+
+    .btn-share::before {
+        content: "📤";
+        margin-right: 8px;
+    }
+
+    .btn-print::before {
+        content: "🖨️";
+        margin-right: 8px;
+    }
+</style>
+
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card success-card p-5">
+
+                <div class="d-flex justify-content-center mb-2">
+                    <lottie-player src="https://assets10.lottiefiles.com/packages/lf20_afwjhpy8.json"
+                                   background="transparent" speed="1"
+                                   style="width: 180px; height: 180px;" autoplay>
+                    </lottie-player>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-2">Payment Received!</h2>
+                <p class="text-muted mb-4">Wuhuu! Your tuition payment has been successfully credited.</p>
+
+                <div class="mb-4">
+                    <span class="display-6 fw-bold text-purple">$@ViewBag.Amount.ToString("N2")</span>
+                </div>
+
+                <div class="receipt-box p-4 mb-4 text-start shadow-sm">
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2 border-2 border-white">
+                        <span class="text-muted small">Reference Status</span>
+                        <span class="badge bg-soft-purple text-purple rounded-pill px-3" style="background: #eceaff;">
+                            <i class="fas fa-check-circle me-1"></i> Success
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Date & Time</span>
+                        <span class="fw-bold small">@DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted small">Channel</span>
+                        <span class="fw-bold small">Stripe Secure Pay</span>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-3">
+                    <a asp-action="MyFees" asp-controller="Payments" class="btn btn-purple btn-lg rounded-pill py-3 fw-bold shadow">
+                        <i class="fas fa-wallet me-2"></i> Go to My Wallet
+                    </a>
+                    <div class="d-flex justify-content-center gap-4">
+                        <button onclick="window.print()" class="btn btn-link text-decoration-none text-muted small">
+                            <i class="fas fa-print me-1"></i> Print Receipt
+                        </button>
+                        <button class="btn btn-link text-decoration-none text-muted small">
+                            <i class="fas fa-share-alt me-1"></i> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <p class="mt-4 text-muted small">A confirmation email has been sent to your registered address.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        // Purple & Blue themed confetti
+        var end = Date.now() + (2 * 1000);
+        var colors = ['#6c63ff', '#a29bfe', '#584ee6', '#ffffff'];
+
+        (function frame() {
+            confetti({
+                particleCount: 3,
+                angle: 60,
+                spread: 60,
+                origin: { x: 0, y: 0.6 },
+                colors: colors
+            });
+            confetti({
+                particleCount: 3,
+                angle: 120,
+                spread: 60,
+                origin: { x: 1, y: 0.6 },
+                colors: colors
+            });
+
+            if (Date.now() < end) {
+                requestAnimationFrame(frame);
+            }
+        }());
+    };
+</script>

@@ -1,0 +1,943 @@
+﻿@model ZealEducationManager.ViewModels.ExamReportViewModel
+
+@{
+    ViewData["Title"] = "Exam Performance Report";
+}
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --deep-purple: #361a5e;
+        --soft-purple-bg: #faf8ff;
+        --border-purple: #e6def5;
+        --accent-purple: #9d72e9;
+        --glass-white: rgba(255, 255, 255, 0.95);
+        --success-green: #10b981;
+        --danger-red: #ef4444;
+        --info-blue: #3b82f6;
+        --gradient-total: linear-gradient(145deg, #667eea, #764ba2);
+        --gradient-passed: linear-gradient(145deg, #11998e, #38ef7d);
+        --gradient-failed: linear-gradient(145deg, #ee0979, #ff6a00);
+        --gradient-avg: linear-gradient(145deg, #4facfe, #00f2fe);
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(145deg, #f9f8ff 0%, #f2effa 100%);
+        margin: 0;
+        padding: 30px;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* ===== REPORT HEADER - PREMIUM GRADIENT ===== */
+    .report-header {
+        background: linear-gradient(145deg, #2f1952, #4a1f8c, #6f42c1, #8551d9);
+        padding: 36px 40px;
+        border-radius: 32px;
+        color: white;
+        box-shadow: 0 20px 45px -12px rgba(74, 31, 140, 0.35);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out;
+    }
+
+        .report-header::after {
+            content: "📊";
+            position: absolute;
+            right: 30px;
+            top: 15px;
+            font-size: 6rem;
+            opacity: 0.1;
+            transform: rotate(5deg);
+            pointer-events: none;
+        }
+
+        .report-header::before {
+            content: "";
+            position: absolute;
+            bottom: -50px;
+            left: -40px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+
+        .report-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .report-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+    /* ===== SELECTOR CARD - PREMIUM ===== */
+    .selector-card {
+        border: none;
+        border-radius: 28px;
+        background: white;
+        box-shadow: 0 15px 35px -10px rgba(74, 31, 140, 0.08);
+        border-top: 6px solid var(--primary-purple);
+        padding: 28px 30px;
+        margin-bottom: 32px;
+        transition: all 0.3s ease;
+        animation: slideUp 0.6s ease-out 0.1s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+        .selector-card:hover {
+            box-shadow: 0 25px 50px -12px rgba(111, 66, 193, 0.15);
+            transform: translateY(-2px);
+        }
+
+    .selector-title {
+        color: var(--dark-purple);
+        font-weight: 700;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .selector-title::before {
+            content: "🎯";
+            font-size: 1.2rem;
+        }
+
+    .selector-group {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .form-group {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--dark-purple);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .form-label i {
+            color: var(--primary-purple);
+        }
+
+    .form-select {
+        border-radius: 16px;
+        border: 2px solid #ece6f5;
+        padding: 14px 20px;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        background-color: white;
+        color: #1e1e2c;
+        font-weight: 500;
+        appearance: none;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="%236f42c1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+        background-repeat: no-repeat;
+        background-position: right 18px center;
+        background-size: 18px;
+        padding-right: 52px;
+    }
+
+        .form-select:hover {
+            border-color: #cbbde2;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 5px rgba(111, 66, 193, 0.08);
+            outline: none;
+        }
+
+    .btn-load {
+        background: linear-gradient(145deg, #6f42c1, #5a32a0);
+        border: none;
+        color: white;
+        font-weight: 700;
+        padding: 14px 36px;
+        border-radius: 50px;
+        font-size: 0.95rem;
+        letter-spacing: 0.03em;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        box-shadow: 0 12px 24px -8px rgba(111, 66, 193, 0.3);
+        border: 1px solid rgba(255,255,255,0.2);
+        min-width: 140px;
+        justify-content: center;
+    }
+
+        .btn-load::before {
+            content: "🔄";
+            font-size: 1rem;
+        }
+
+        .btn-load:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 30px -10px rgba(74, 31, 140, 0.45);
+            background: linear-gradient(145deg, #5a32a0, #4a2780);
+        }
+
+    /* ===== INFO PILL ===== */
+    .info-pill {
+        background: linear-gradient(145deg, #faf9ff, #f5f0ff);
+        border: 1.5px solid rgba(111,66,193,0.1);
+        border-radius: 20px;
+        padding: 20px 24px;
+        height: 100%;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+        .info-pill:hover {
+            background: white;
+            border-color: rgba(111,66,193,0.2);
+            box-shadow: 0 10px 25px -8px rgba(111,66,193,0.12);
+            transform: translateY(-2px);
+        }
+
+    .info-icon {
+        width: 54px;
+        height: 54px;
+        background: linear-gradient(145deg, white, #f8f5ff);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-purple);
+        font-size: 1.6rem;
+        box-shadow: 0 6px 14px rgba(111,66,193,0.08);
+    }
+
+    .info-content {
+        flex: 1;
+    }
+
+    .info-label {
+        color: #6b5f85;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        color: var(--dark-purple);
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+
+    .info-sub {
+        color: #8a7da0;
+        font-size: 0.75rem;
+    }
+
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-bottom: 36px;
+    }
+
+    .stat-card-custom {
+        border: none;
+        border-radius: 24px;
+        padding: 26px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        box-shadow: 0 15px 30px -8px rgba(0,0,0,0.15);
+        animation: slideUp 0.6s ease-out forwards;
+        opacity: 0;
+    }
+
+    .stats-grid .stat-card-custom:nth-child(1) {
+        animation-delay: 0.2s;
+    }
+
+    .stats-grid .stat-card-custom:nth-child(2) {
+        animation-delay: 0.3s;
+    }
+
+    .stats-grid .stat-card-custom:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    .stats-grid .stat-card-custom:nth-child(4) {
+        animation-delay: 0.5s;
+    }
+
+    .stat-card-custom:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 25px 45px -10px rgba(0,0,0,0.25);
+    }
+
+    .stat-card-custom::after {
+        content: "";
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 120px;
+        height: 120px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+
+    .stat-card-custom:hover::after {
+        transform: scale(1.5);
+    }
+
+    .bg-total {
+        background: linear-gradient(145deg, #667eea, #764ba2, #8e44ad);
+    }
+
+    .bg-passed {
+        background: linear-gradient(145deg, #11998e, #38ef7d, #10b981);
+    }
+
+    .bg-failed {
+        background: linear-gradient(145deg, #ee0979, #ff6a00, #f97316);
+    }
+
+    .bg-avg {
+        background: linear-gradient(145deg, #4facfe, #00f2fe, #3b82f6);
+    }
+
+    .stat-icon {
+        font-size: 2.2rem;
+        margin-bottom: 16px;
+        opacity: 0.9;
+    }
+
+    .stat-label-light {
+        opacity: 0.9;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .stat-value-large {
+        font-size: 2.6rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 6px;
+        letter-spacing: -0.02em;
+        text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .stat-trend {
+        font-size: 0.8rem;
+        opacity: 0.9;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* ===== RESULT CARD ===== */
+    .result-card {
+        border: none;
+        border-radius: 32px;
+        box-shadow: 0 20px 45px -15px rgba(74, 31, 140, 0.1);
+        overflow: hidden;
+        background: white;
+        animation: slideUp 0.6s ease-out 0.6s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .card-header-custom {
+        background: linear-gradient(145deg, #faf9ff, #f5f0ff);
+        padding: 24px 28px;
+        border-bottom: 1px solid #edeaf2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .card-title {
+        color: var(--dark-purple);
+        font-weight: 750;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .card-title::before {
+            content: "📋";
+            font-size: 1.2rem;
+        }
+
+    .table-responsive {
+        padding: 24px;
+        overflow-x: auto;
+    }
+
+    /* ===== CUSTOM TABLE ===== */
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        margin-bottom: 0;
+    }
+
+        .custom-table thead th {
+            background: linear-gradient(145deg, #f5f0ff, #ede8ff);
+            color: var(--dark-purple);
+            border: none;
+            padding: 18px 20px;
+            font-weight: 800;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            border-radius: 16px;
+        }
+
+            .custom-table thead th:first-child {
+                border-radius: 20px 0 0 20px;
+            }
+
+            .custom-table thead th:last-child {
+                border-radius: 0 20px 20px 0;
+            }
+
+        .custom-table td {
+            padding: 18px 20px;
+            vertical-align: middle;
+            background: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            color: #1f2937;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .custom-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .custom-table tbody tr:hover td {
+                background: #fcfaff;
+                transform: scale(1.01);
+                box-shadow: 0 8px 18px -6px rgba(111,66,193,0.12);
+            }
+
+    /* ===== BADGE GRADE ===== */
+    .badge-grade {
+        background: linear-gradient(145deg, #6f42c1, #5a32a0);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 40px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 6px 14px rgba(111,66,193,0.25);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+        .badge-grade.grade-a {
+            background: linear-gradient(145deg, #10b981, #0f9f6e);
+        }
+
+        .badge-grade.grade-b {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+        }
+
+        .badge-grade.grade-c {
+            background: linear-gradient(145deg, #f59e0b, #d97706);
+        }
+
+        .badge-grade.grade-d {
+            background: linear-gradient(145deg, #ef4444, #dc2626);
+        }
+
+    /* ===== PERCENTAGE CIRCLE ===== */
+    .percent-circle {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(145deg, #f1edff, #e8e0ff);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: var(--dark-purple);
+        font-size: 0.9rem;
+    }
+
+    /* ===== FOOTER ACTIONS ===== */
+    .table-footer {
+        padding: 24px 28px;
+        background: #faf9ff;
+        border-top: 1px solid #edeaf2;
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+    }
+
+    .btn-export {
+        background: white;
+        border: 2px solid #e4dcf0;
+        color: var(--dark-purple);
+        padding: 12px 28px;
+        border-radius: 50px;
+        font-weight: 650;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.2s;
+    }
+
+        .btn-export:hover {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-export::before {
+            content: "📥";
+            font-size: 1rem;
+        }
+
+    .btn-print {
+        background: white;
+        border: 2px solid #e4dcf0;
+        color: var(--dark-purple);
+        padding: 12px 28px;
+        border-radius: 50px;
+        font-weight: 650;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.2s;
+    }
+
+        .btn-print:hover {
+            background: var(--dark-purple);
+            color: white;
+            border-color: var(--dark-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-print::before {
+            content: "🖨️";
+            font-size: 1rem;
+        }
+
+    /* ===== ANIMATIONS ===== */
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            box-shadow: 0 15px 30px -8px rgba(0,0,0,0.15);
+        }
+
+        50% {
+            box-shadow: 0 20px 40px -8px rgba(0,0,0,0.2);
+        }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @@media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .selector-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-group {
+            width: 100%;
+        }
+
+        .btn-load {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        body {
+            padding: 20px;
+        }
+
+        .report-header {
+            padding: 28px;
+        }
+
+            .report-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .report-header::after {
+                font-size: 4rem;
+            }
+
+        .selector-card {
+            padding: 24px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .stat-value-large {
+            font-size: 2.2rem;
+        }
+
+        .table-responsive {
+            padding: 16px;
+        }
+
+        .card-header-custom {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .table-footer {
+            flex-direction: column;
+        }
+
+        .btn-export, .btn-print {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .report-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .report-header::after {
+            font-size: 3rem;
+            right: 20px;
+        }
+
+        .stat-card-custom {
+            padding: 22px;
+        }
+
+        .stat-value-large {
+            font-size: 2rem;
+        }
+
+        .info-pill {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .custom-table {
+            min-width: 600px;
+        }
+    }
+
+    /* ===== CUSTOM SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f4f0fc;
+        border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #b09fcc;
+        border-radius: 20px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8f7ab3;
+        }
+
+    /* ===== PRINT STYLES ===== */
+    @@media print {
+        .report-header {
+            background: #6f42c1;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .btn-load, .btn-export, .btn-print {
+            display: none !important;
+        }
+
+        .result-card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+
+        .badge-grade {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="report-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 fw-bold"><i class="fas fa-chart-line me-2"></i>Exam Performance</h2>
+            <p class="mb-0 opacity-75">Detailed analysis of student examination results</p>
+        </div>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-light rounded-pill px-4 fw-bold text-primary shadow-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to Reports
+        </a>
+    </div>
+
+    <div class="selector-card card mb-4">
+        <div class="card-body p-4">
+            <form method="get" asp-action="ExamPerformance" class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label fw-bold text-muted small">SELECT TARGET EXAM</label>
+                    <select name="examId" class="form-select shadow-sm" required>
+                        <option value="">-- Choose an exam from the list --</option>
+                        @foreach (var exam in (SelectList)ViewBag.Exams)
+                        {
+                            <option value="@exam.Value" selected="@exam.Selected">@exam.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-load w-100 shadow-sm">
+                        <i class="fas fa-sync-alt me-2"></i> Fetch Analytics
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Exam != null)
+    {
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="info-pill">
+                            <small class="text-primary fw-bold">EXAM CONTEXT</small>
+                            <h5 class="mt-2 mb-1 fw-bold">@Model.Exam.ExamName</h5>
+                            <span class="text-muted small">@Model.Exam.Course?.CourseName | @Model.Exam.Batch?.BatchName</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-pill">
+                            <small class="text-primary fw-bold">TIMELINE</small>
+                            <h5 class="mt-2 mb-1 fw-bold">@Model.Exam.ExamDate.ToString("MMMM dd, yyyy")</h5>
+                            <span class="text-muted small">Scheduled Date</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="info-pill">
+                            <small class="text-primary fw-bold">CRITERIA</small>
+                            <h5 class="mt-2 mb-1 fw-bold">@Model.Exam.PassingMarks / @Model.Exam.TotalMarks</h5>
+                            <span class="text-muted small">Passing vs Total Marks</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Results.Any())
+        {
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card-custom bg-total shadow">
+                        <div class="stat-label-light">Total Students</div>
+                        <div class="stat-value-large">@Model.Statistics.TotalStudents</div>
+                        <i class="fas fa-users opacity-25 position-absolute" style="right: 15px; bottom: 15px; font-size: 2.5rem;"></i>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-custom bg-passed shadow">
+                        <div class="stat-label-light">Passed (@Model.Statistics.PassPercentage%)</div>
+                        <div class="stat-value-large">@Model.Statistics.PassedStudents</div>
+                        <i class="fas fa-check-double opacity-25 position-absolute" style="right: 15px; bottom: 15px; font-size: 2.5rem;"></i>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-custom bg-failed shadow">
+                        <div class="stat-label-light">Failed</div>
+                        <div class="stat-value-large">@Model.Statistics.FailedStudents</div>
+                        <i class="fas fa-times-circle opacity-25 position-absolute" style="right: 15px; bottom: 15px; font-size: 2.5rem;"></i>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card-custom bg-avg shadow">
+                        <div class="stat-label-light">Average Score</div>
+                        <div class="stat-value-large">@Model.Statistics.AverageMarks</div>
+                        <i class="fas fa-chart-bar opacity-25 position-absolute" style="right: 15px; bottom: 15px; font-size: 2.5rem;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body d-flex align-items-center">
+                            <div class="rounded-circle bg-warning bg-opacity-10 p-4 me-4 text-warning">
+                                <i class="fas fa-trophy fa-3x"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1 text-uppercase small fw-bold">Class Topper</h6>
+                                <h4 class="fw-bold mb-0">@Model.Statistics.TopperName</h4>
+                                <span class="badge bg-success">Score: @Model.Statistics.HighestMarks</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 text-center p-3">
+                        <h6 class="text-muted small fw-bold">MIN SCORE</h6>
+                        <h4 class="fw-bold text-danger">@Model.Statistics.LowestMarks</h4>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 text-center p-3">
+                        <h6 class="text-muted small fw-bold">ABSENT</h6>
+                        <h4 class="fw-bold text-warning">@Model.Statistics.AbsentStudents</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card card">
+                <div class="card-header bg-white p-4 border-0">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-list-ol me-2 text-primary"></i>Student Rankings</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table custom-table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Student Details</th>
+                                <th>Score</th>
+                                <th>Progress</th>
+                                <th>Grade</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int rank = 1;
+                            }
+                            @foreach (var result in Model.Results)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (rank <= 3)
+                                        {
+                                            <span class="badge rounded-circle bg-warning text-dark p-2" style="width:30px;height:30px">@rank</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted ms-2">@rank</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">@result.StudentName</div>
+                                        <small class="text-muted">ID: @result.RegistrationNo</small>
+                                    </td>
+                                    <td class="fw-bold">@result.MarksObtained <small class="text-muted">/ @result.TotalMarks</small></td>
+                                    <td style="width: 150px;">
+                                        <div class="progress" style="height: 6px; border-radius: 10px;">
+                                            <div class="progress-bar @(result.Status == "Pass" ? "bg-success" : "bg-danger")"
+                                                 style="width: @result.Percentage%"></div>
+                                        </div>
+                                        <small class="text-muted">@result.Percentage%</small>
+                                    </td>
+                                    <td><span class="badge-grade">@result.Grade</span></td>
+                                    <td>
+                                        @if (result.Status == "Pass")
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3">Passed</span>
+                                        }
+                                        else if (result.Status == "Fail")
+                                        {
+                                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3">Failed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3">Absent</span>
+                                        }
+                                    </td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert bg-white border-0 shadow-sm rounded-4 p-5 text-center mt-4">
+            <i class="fas fa-chart-area fa-4x text-primary mb-4 opacity-25"></i>
+            <h4 class="text-dark fw-bold">Awaiting Analysis</h4>
+            <p class="text-muted mx-auto" style="max-width: 400px;">Please select an examination from the dropdown above to generate the performance analytics report.</p>
+        </div>
+    }
+</div>

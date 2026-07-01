@@ -1,0 +1,320 @@
+@model ZealEducationManager.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Zeal Education Manager</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary-color: #6c63ff;
+            --primary-dark: #584ee6;
+            --secondary-color: #7c3aed;
+            --secondary-dark: #6d28d9;
+            --light-bg: #f8f9ff;
+            --text-color: #333;
+            --text-light: #6c757d;
+            --danger-color: #ff4757;
+            --success-color: #2ed573;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--light-bg);
+            background-image: radial-gradient(circle at 20% 30%, #e0e7ff 0%, transparent 20%), radial-gradient(circle at 80% 70%, #f3e8ff 0%, transparent 20%);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            color: var(--text-color);
+        }
+
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            display: flex;
+            box-shadow: var(--box-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* LEFT PANEL */
+        .login-left {
+            width: 50%;
+            padding: 60px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 26px;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-text {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .subtitle-text {
+            color: var(--text-light);
+            margin-bottom: 40px;
+            font-size: 15px;
+        }
+
+        /* Form Styling */
+        .input-group-custom {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            border: 2px solid #eee;
+            border-radius: var(--border-radius);
+            padding: 14px 14px 14px 45px;
+            font-size: 15px;
+            transition: var(--transition);
+            background: #fafafa;
+        }
+
+            .form-control:focus {
+                box-shadow: none;
+                border-color: var(--primary-color);
+                background: #fff;
+            }
+
+        .input-group-custom i {
+            position: absolute;
+            top: 50%;
+            left: 18px;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            z-index: 10;
+            transition: var(--transition);
+        }
+
+        .form-control:focus + i {
+            color: var(--primary-color);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 14px;
+            width: 100%;
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+            .btn-login:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+                color: white;
+                filter: brightness(1.1);
+            }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .forgot {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+            .forgot a {
+                color: var(--primary-color);
+                text-decoration: none;
+                font-weight: 600;
+            }
+
+        /* RIGHT PANEL */
+        .login-right {
+            width: 50%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary-dark));
+            color: white;
+            padding: 60px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .signup-top {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            font-size: 14px;
+        }
+
+            .signup-top a {
+                background: rgba(255, 255, 255, 0.2);
+                backdrop-filter: blur(10px);
+                padding: 8px 20px;
+                border-radius: 50px;
+                text-decoration: none;
+                color: white;
+                margin-left: 10px;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                transition: var(--transition);
+            }
+
+                .signup-top a:hover {
+                    background: white;
+                    color: var(--primary-dark);
+                }
+
+        .right-content h1 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .illustration {
+            max-width: 85%;
+            margin: 0 auto;
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.2));
+            animation: float 5s ease-in-out infinite;
+        }
+
+        @@keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* RESPONSIVE */
+        @@media (max-width: 992px) {
+            .login-wrapper {
+                flex-direction: column;
+                max-width: 500px;
+            }
+
+            .login-left, .login-right {
+                width: 100%;
+            }
+
+            .login-right {
+                display: none;
+            }
+
+            .login-left {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="login-wrapper">
+
+            <div class="login-left">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap me-2"></i>Zeal Education
+                </div>
+
+                <div class="welcome-text">Welcome Back</div>
+                <p class="subtitle-text">Please enter your details to access your account.</p>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success border-0 shadow-sm" style="border-radius: var(--border-radius)">
+                        <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="input-group-custom">
+                        <i class="fas fa-envelope"></i>
+                        <input asp-for="Email" class="form-control" placeholder="Email Address" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="input-group-custom">
+                        <i class="fas fa-lock"></i>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label small text-muted">Remember Me</label>
+                        </div>
+                        <a href="#" class="small text-decoration-none" style="color: var(--primary-color)">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-login">
+                        Sign In <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </form>
+
+                <div class="forgot d-block d-lg-none">
+                    Don't have an account? <a asp-action="Register">Create one</a>
+                </div>
+            </div>
+
+            <div class="login-right">
+                <div class="signup-top">
+                    Don't have an account?
+                    <a asp-action="Register">Sign Up</a>
+                </div>
+
+                <div class="right-content">
+                    <h1>Manage with Ease</h1>
+                    <p class="mb-5 px-4">
+                        The most powerful tool for modern educators. Streamline your workflow and focus on what matters most: the students.
+                    </p>
+
+                    <img src="https://eskooly.com/resources/images/shapes/login.webp"
+                         class="illustration"
+                         alt="Education Management Illustration">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

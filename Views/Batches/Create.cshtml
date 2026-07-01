@@ -1,0 +1,315 @@
+@model ZealEducationManager.ViewModels.BatchCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Batch";
+}
+
+<style>
+    :root {
+        --primary-purple: #6c63ff;
+        --dark-purple: #584ee6;
+        --light-purple: #f0f1ff;
+        --bg-gray: #f8f9fd;
+        --border-radius: 15px;
+        --transition: all 0.3s ease;
+        --box-shadow: 0 10px 30px rgba(108, 99, 255, 0.08);
+        --text-dark: #555;
+        --text-light: #777;
+    }
+
+    body {
+        background-color: var(--bg-gray);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Page Header */
+    .page-header {
+        color: var(--dark-purple);
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.5px;
+    }
+
+    /* Card Styling */
+    .create-card {
+        border: none;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        background: #fff;
+        transition: var(--transition);
+    }
+
+        .create-card:hover {
+            box-shadow: 0 15px 40px rgba(108, 99, 255, 0.12);
+        }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--primary-purple), var(--dark-purple));
+        color: white;
+        border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+        padding: 1.25rem 1.5rem;
+        border: none;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* Form Labels */
+    .form-label {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Form Controls */
+    .form-control, .form-select {
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        border: 2px solid #eee;
+        transition: var(--transition);
+        font-size: 0.95rem;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25rem rgba(108, 99, 255, 0.1);
+            outline: none;
+        }
+
+    /* Input Group */
+    .input-group-text {
+        background-color: var(--light-purple);
+        border: 2px solid #eee;
+        border-right: none;
+        color: var(--primary-purple);
+        border-radius: 10px 0 0 10px;
+        font-weight: 500;
+    }
+
+    .input-group .form-control {
+        border-radius: 0 10px 10px 0;
+    }
+
+    /* Buttons */
+    .btn-create {
+        background-color: var(--primary-purple);
+        border: none;
+        padding: 0.8rem 2rem;
+        font-weight: 700;
+        border-radius: 12px;
+        transition: var(--transition);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .btn-create:hover {
+            background-color: var(--dark-purple);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+            color: white;
+        }
+
+    .btn-cancel {
+        background-color: #fff;
+        color: var(--text-light);
+        border: 2px solid #eee;
+        padding: 0.8rem 2rem;
+        font-weight: 700;
+        border-radius: 12px;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .btn-cancel:hover {
+            background-color: #f5f5f5;
+            color: #333;
+            border-color: #ddd;
+            transform: translateY(-2px);
+        }
+
+    /* Section Divider */
+    .section-divider {
+        height: 2px;
+        background: var(--light-purple);
+        margin: 2rem 0;
+        border-radius: 10px;
+        position: relative;
+    }
+
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: -1px;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-purple), var(--dark-purple));
+            border-radius: 10px;
+        }
+
+    /* Validation Styling */
+    .field-validation-error {
+        color: #dc3545;
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .input-validation-error {
+        border-color: #dc3545 !important;
+    }
+
+        .input-validation-error:focus {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.1) !important;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .btn-create, .btn-cancel {
+            padding: 0.7rem 1.5rem;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header {
+            font-size: 1.75rem;
+        }
+    }
+
+    /* Additional Utility Classes */
+    .text-primary-purple {
+        color: var(--primary-purple);
+    }
+
+    .bg-light-purple {
+        background-color: var(--light-purple);
+    }
+
+    .border-purple {
+        border-color: var(--primary-purple) !important;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h2 class="page-header"><i class="fas fa-layer-group me-2"></i>Create New Batch</h2>
+
+            <div class="card create-card">
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Create" method="post">
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <label asp-for="Batch.BatchCode" class="form-label">Batch Code</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-hashtag"></i></span>
+                                    <input asp-for="Batch.BatchCode" class="form-control" placeholder="e.g. DOTNET-2024-01" />
+                                </div>
+                                <span asp-validation-for="Batch.BatchCode" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Batch.BatchName" class="form-label">Batch Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-signature"></i></span>
+                                    <input asp-for="Batch.BatchName" class="form-control" placeholder="e.g. Morning Special" />
+                                </div>
+                                <span asp-validation-for="Batch.BatchName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Batch.CourseId" class="form-label">Assign Course</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-graduation-cap"></i></span>
+                                    <select asp-for="Batch.CourseId" asp-items="Model.Courses" class="form-select">
+                                        <option value="">Select Course</option>
+                                    </select>
+                                </div>
+                                <span asp-validation-for="Batch.CourseId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Batch.FacultyId" class="form-label">Assign Faculty</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user-tie"></i></span>
+                                    <select asp-for="Batch.FacultyId" asp-items="Model.Faculties" class="form-select">
+                                        <option value="">Select Faculty</option>
+                                    </select>
+                                </div>
+                                <span asp-validation-for="Batch.FacultyId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="section-divider d-none d-md-block"></div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Batch.StartDate" class="form-label">Start Date</label>
+                                <input asp-for="Batch.StartDate" class="form-control" type="date" />
+                                <span asp-validation-for="Batch.StartDate" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Batch.EndDate" class="form-label">Expected End Date</label>
+                                <input asp-for="Batch.EndDate" class="form-control" type="date" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Batch.BatchTiming" class="form-label">Batch Timing</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="far fa-clock"></i></span>
+                                    <input asp-for="Batch.BatchTiming" class="form-control" placeholder="10 AM - 12 PM" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Batch.MaxStudents" class="form-label">Strength (Max Students)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-users"></i></span>
+                                    <input asp-for="Batch.MaxStudents" class="form-control" type="number" />
+                                </div>
+                                <span asp-validation-for="Batch.MaxStudents" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Batch.Status" class="form-label">Initial Status</label>
+                                <select asp-for="Batch.Status" class="form-select">
+                                    <option value="Upcoming">Upcoming</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-5 pt-2 border-top">
+                            <button type="submit" class="btn btn-create text-white me-2">
+                                <i class="fas fa-check-circle me-2"></i> Save Batch
+                            </button>
+                            <a asp-action="Index" class="btn btn-cancel">
+                                <i class="fas fa-arrow-left me-2"></i> Back to List
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

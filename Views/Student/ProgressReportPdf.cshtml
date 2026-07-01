@@ -1,0 +1,193 @@
+﻿@model ZealEducationManager.Models.Candidate
+@{
+    Layout = null;
+    var attendance = ViewBag.Attendance as List<Attendance> ?? new List<Attendance>();
+    var results = ViewBag.Results as List<ExamResult> ?? new List<ExamResult>();
+
+    int present = attendance.Count(a => a.Status == "Present" || a.Status == "Late");
+    double pct = attendance.Any() ? (double)present / attendance.Count * 100 : 0;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <style>
+        :root {
+            --primary-purple: #6f42c1;
+            --dark-purple: #4b227e;
+            --light-purple: #f8f5ff;
+        }
+
+        body {
+            padding: 50px;
+            color: #2d3436;
+            background-color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .header-line {
+            border-bottom: 4px solid var(--primary-purple);
+            margin-bottom: 30px;
+        }
+
+        .text-purple {
+            color: var(--primary-purple);
+        }
+
+        .text-purple-dark {
+            color: var(--dark-purple);
+        }
+
+        .info-header {
+            background-color: var(--light-purple);
+            border-left: 5px solid var(--primary-purple);
+            padding: 8px 15px;
+            color: var(--dark-purple);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .table-purple {
+            border-color: var(--primary-purple);
+        }
+
+            .table-purple thead {
+                background-color: var(--primary-purple);
+                color: white;
+            }
+
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 10rem;
+            color: rgba(111, 66, 193, 0.05); /* Very light purple watermark */
+            z-index: -1;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .stats-box {
+            border: 1px solid var(--primary-purple);
+            border-radius: 8px;
+            padding: 10px;
+            background-color: #fff;
+        }
+
+        /* Print optimization */
+        @@media print {
+            .header-line {
+                border-bottom: 4px solid #6f42c1 !important;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .table-purple thead {
+                background-color: #6f42c1 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .info-header {
+                background-color: #f8f5ff !important;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="watermark">ZEAL OFFICIAL</div>
+
+    <div class="header-line pb-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="fw-bold text-purple-dark mb-0">ZEAL EDUCATION</h1>
+            <p class="text-muted fw-semibold">Academic Excellence Performance Transcript</p>
+        </div>
+        <div class="text-end">
+            <div class="stats-box">
+                <p class="mb-0 small"><strong>Date:</strong> @DateTime.Now.ToString("dd MMM yyyy")</p>
+                <p class="mb-0 small"><strong>Reg No:</strong> <span class="text-purple fw-bold">@Model.RegistrationNo</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-6">
+            <div class="info-header">Student Details</div>
+            <p class="mb-1"><strong>Full Name:</strong> @Model.FirstName @Model.LastName</p>
+            <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
+            <p class="mb-1"><strong>Course:</strong> <span class="text-purple">@Model.Batch?.Course?.CourseName</span></p>
+        </div>
+        <div class="col-6">
+            <div class="info-header">Academic Status</div>
+            <p class="mb-1"><strong>Batch ID:</strong> @Model.Batch?.BatchName</p>
+            <p class="mb-1"><strong>Faculty:</strong> @Model.Batch?.Faculty?.FirstName @Model.Batch?.Faculty?.LastName</p>
+            <p class="mb-1"><strong>Attendance:</strong> <span class="@(pct < 75 ? "text-danger" : "text-success") fw-bold">@pct.ToString("F1")%</span></p>
+        </div>
+    </div>
+
+    <h5 class="text-purple-dark fw-bold mb-3"><i class="fas fa-chart-line me-2"></i>Examination Record</h5>
+    <table class="table table-bordered table-purple shadow-sm">
+        <thead>
+            <tr>
+                <th class="py-3">Exam Description</th>
+                <th class="py-3 text-center">Date</th>
+                <th class="py-3 text-center">Total</th>
+                <th class="py-3 text-center">Obtained</th>
+                <th class="py-3 text-center">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var res in results)
+            {
+                var isPassed = res.MarksObtained >= res.Exam?.PassingMarks;
+                <tr>
+                    <td class="fw-semibold">@res.Exam?.ExamName</td>
+                    <td class="text-center">@res.Exam?.ExamDate.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@res.Exam?.TotalMarks</td>
+                    <td class="text-center fw-bold">@res.MarksObtained</td>
+                    <td class="text-center">
+                        @if (isPassed)
+                        {
+                            <span class="text-success fw-bold">PASS</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger fw-bold">FAIL</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="row" style="margin-top: 100px;">
+        <div class="col-6 text-center">
+            <div class="px-4">
+                <hr class="border-purple">
+                <p class="fw-bold text-purple-dark">Faculty In-Charge</p>
+                <small class="text-muted">Digital Verification Required</small>
+            </div>
+        </div>
+        <div class="col-6 text-center">
+            <div class="px-4">
+                <hr class="border-purple">
+                <p class="fw-bold text-purple-dark">Controller of Examinations</p>
+                <small class="text-muted">Zeal Education Authority</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <p class="small text-muted italic">*** This is a computer-generated transcript and requires no physical signature for digital use. ***</p>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // Window print is active but can be commented during development
+            // window.print();
+        }
+    </script>
+</body>
+</html>

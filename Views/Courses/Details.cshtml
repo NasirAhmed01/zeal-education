@@ -1,0 +1,103 @@
+﻿@model ZealEducationManager.Models.Course
+@{
+    ViewData["Title"] = "Course Profile";
+}
+
+<style>
+    .profile-card {
+        background: white;
+        border-radius: 36px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+        overflow: hidden;
+        margin-top: 2rem;
+    }
+
+    .course-sidebar {
+        background: #f6f2ff;
+        padding: 40px;
+        border-right: 1px solid #ede7f9;
+    }
+
+    .icon-box {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #6f42c1, #4a1f8c);
+        color: white;
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        margin-bottom: 20px;
+    }
+
+    .detail-label {
+        color: #888;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .detail-value {
+        color: #2f1952;
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="container">
+    <div class="profile-card">
+        <div class="row g-0">
+            <div class="col-lg-4 course-sidebar">
+                <div class="icon-box shadow-lg"><i class="fas fa-graduation-cap"></i></div>
+                <h3 class="fw-bold text-dark">@Model.CourseName</h3>
+                <span class="badge bg-primary rounded-pill px-3 py-2 mb-4">@Model.CourseCode</span>
+
+                <div class="mt-4">
+                    <div class="detail-label">Financial Value</div>
+                    <div class="detail-value text-success">$@Model.CourseFees.ToString("N2")</div>
+
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value">
+                        @(Model.IsActive ? "✅ Currently Offered" : "❌ On Hold")
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <a asp-action="Edit" asp-route-id="@Model.CourseId" class="btn btn-dark rounded-pill">Edit Details</a>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">Catalog View</a>
+                </div>
+            </div>
+
+            <div class="col-lg-8 p-5">
+                <div class="section-divider"><span class="section-tag">Academic Information</span></div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">@Model.DurationMonths Months</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-label">Created At</div>
+                        <div class="detail-value">System Record #@Model.CourseId</div>
+                    </div>
+                </div>
+
+                <div class="section-divider mt-4"><span class="section-tag">Course Description</span></div>
+                <p class="text-muted leading-relaxed">
+                    @(string.IsNullOrEmpty(Model.Description) ? "No description provided for this course." : Model.Description)
+                </p>
+
+                <div class="row mt-5">
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded-4 text-center bg-light">
+                            <h4 class="fw-bold text-primary mb-0">@Model.Batches?.Count</h4>
+                            <span class="small text-muted fw-bold">Active Batches</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

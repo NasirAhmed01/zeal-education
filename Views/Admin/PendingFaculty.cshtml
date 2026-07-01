@@ -1,0 +1,722 @@
+﻿@model IEnumerable<ZealEducationManager.Models.User>
+
+@{
+    ViewData["Title"] = "Pending Faculty Approvals";
+}
+
+<style>
+    :root {
+        --primary-color: #6c63ff;
+        --primary-dark: #584ee6;
+        --secondary-color: #7c3aed;
+        --secondary-dark: #6d28d9;
+        --light-bg: #f8f9ff;
+        --text-color: #333;
+        --text-light: #6c757d;
+        --danger-color: #ff4757;
+        --success-color: #2ed573;
+        --success-dark: #26b960;
+        --border-radius: 12px;
+        --box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        --box-shadow-hover: 0 15px 40px rgba(108, 99, 255, 0.15);
+        --transition: all 0.3s ease;
+        --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--font-primary);
+        background: linear-gradient(135deg, #fafbff, #ffffff);
+        color: var(--text-color);
+        line-height: 1.6;
+    }
+
+    .approval-wrapper {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 2.5rem;
+        border-radius: 30px;
+        min-height: 80vh;
+        margin: 2rem;
+        box-shadow: var(--box-shadow);
+        animation: slideIn 0.5s ease;
+    }
+
+    /* Header */
+    .header-section {
+        margin-bottom: 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .page-title {
+        font-weight: 800;
+        color: var(--text-color);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 1.8rem;
+        margin-bottom: 0;
+        letter-spacing: -0.5px;
+        position: relative;
+    }
+
+        .page-title::before {
+            content: '•';
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            animation: pulse 2s infinite;
+        }
+
+    .count-badge {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        font-size: 0.85rem;
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 12px rgba(108, 99, 255, 0.25);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-select {
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: 2px solid #f0f0f0;
+        background: white;
+        font-size: 0.9rem;
+        color: var(--text-color);
+        font-weight: 500;
+        transition: var(--transition);
+        cursor: pointer;
+        min-width: 150px;
+    }
+
+        .filter-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(108, 99, 255, 0.1);
+            outline: none;
+        }
+
+        .filter-select:hover {
+            border-color: var(--primary-color);
+        }
+
+    /* Alert Styling */
+    .custom-alert {
+        border-radius: 16px;
+        border: none;
+        background: white;
+        box-shadow: 0 8px 20px rgba(46, 213, 115, 0.15);
+        border-left: 6px solid var(--success-color);
+        color: var(--text-color);
+        font-weight: 600;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideDown 0.4s ease;
+    }
+
+        .custom-alert i {
+            font-size: 1.2rem;
+            color: var(--success-color);
+        }
+
+    /* Table Design */
+    .approval-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: var(--box-shadow);
+        overflow: hidden;
+        border: 1px solid rgba(108, 99, 255, 0.1);
+        transition: var(--transition);
+    }
+
+        .approval-card:hover {
+            box-shadow: var(--box-shadow-hover);
+        }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+        .table thead {
+            background: linear-gradient(0deg, rgba(108, 99, 255, 0.04), rgba(124, 58, 237, 0.04));
+        }
+
+            .table thead th {
+                color: var(--primary-dark);
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                letter-spacing: 1.2px;
+                font-weight: 800;
+                padding: 1.3rem 1.2rem;
+                border: none;
+                border-bottom: 2px solid rgba(108, 99, 255, 0.1);
+            }
+
+        .table tbody tr {
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+            .table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .table tbody tr:hover {
+                background: linear-gradient(90deg, rgba(124, 58, 237, 0.02), transparent);
+                transform: translateX(4px);
+            }
+
+        .table td {
+            padding: 1.2rem;
+            vertical-align: middle;
+            font-size: 0.95rem;
+            color: var(--text-color);
+        }
+
+    /* User Info */
+    .user-info-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .user-avatar {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 6px 12px rgba(102, 126, 234, 0.25);
+    }
+
+    .user-details {
+        flex: 1;
+    }
+
+    .user-name {
+        font-weight: 700;
+        color: var(--text-color);
+        margin-bottom: 4px;
+        font-size: 1rem;
+    }
+
+    .user-email {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .user-email i {
+            font-size: 0.7rem;
+            color: var(--primary-color);
+        }
+
+    .reg-date {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8f9fc;
+        padding: 5px 12px;
+        border-radius: 50px;
+    }
+
+        .reg-date i {
+            color: var(--primary-color);
+        }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .status-pending {
+        background: rgba(255, 167, 38, 0.1);
+        color: #ff9800;
+        border: 1px solid rgba(255, 167, 38, 0.2);
+    }
+
+        .status-pending i {
+            color: #ff9800;
+        }
+
+    /* Buttons */
+    .btn-group-action {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        transition: var(--transition);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .btn-approve {
+        background: linear-gradient(135deg, var(--success-color), var(--success-dark));
+        color: white;
+        box-shadow: 0 4px 12px rgba(46, 213, 115, 0.2);
+    }
+
+    .btn-reject {
+        background: #fff;
+        color: var(--danger-color);
+        border: 2px solid var(--danger-color);
+    }
+
+    .btn-action:hover {
+        transform: translateY(-3px);
+    }
+
+    .btn-approve:hover {
+        background: linear-gradient(135deg, var(--success-dark), var(--success-color));
+        box-shadow: 0 8px 18px rgba(46, 213, 115, 0.35);
+        color: white;
+    }
+
+    .btn-reject:hover {
+        background: var(--danger-color);
+        color: white;
+        border-color: var(--danger-color);
+        box-shadow: 0 8px 18px rgba(255, 71, 87, 0.25);
+    }
+
+    .btn-view {
+        background: transparent;
+        color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        padding: 8px 16px;
+    }
+
+        .btn-view:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+    /* Empty State */
+    .empty-state {
+        padding: 5rem 2rem;
+        text-align: center;
+        background: linear-gradient(145deg, #ffffff, #fafbfc);
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        color: var(--primary-color);
+        opacity: 0.2;
+        margin-bottom: 1.5rem;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .empty-state h3 {
+        font-weight: 700;
+        color: var(--text-color);
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+    }
+
+    .empty-state p {
+        color: var(--text-light);
+        max-width: 400px;
+        margin: 0 auto;
+        font-size: 1rem;
+    }
+
+    /* Table Footer */
+    .table-footer {
+        padding: 1.2rem 1.5rem;
+        background: linear-gradient(0deg, #fcfcfd, #ffffff);
+        border-top: 1px solid rgba(108, 99, 255, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .pagination-info {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 8px;
+    }
+
+    .page-item {
+        list-style: none;
+    }
+
+    .page-link {
+        border: 2px solid #f0f0f0;
+        border-radius: 10px;
+        padding: 8px 14px;
+        color: var(--text-color);
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: var(--transition);
+        text-decoration: none;
+        display: block;
+    }
+
+        .page-link:hover {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 99, 255, 0.25);
+        }
+
+    /* Animations */
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 1200px) {
+        .approval-wrapper {
+            padding: 2rem;
+            margin: 1.5rem;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .approval-wrapper {
+            padding: 1.5rem;
+            margin: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+        }
+
+        .table thead {
+            display: none;
+        }
+
+        .table tbody tr {
+            display: block;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 16px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f4f5f7;
+        }
+
+            .table td:last-child {
+                border-bottom: none;
+            }
+
+            .table td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: var(--text-light);
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+        .user-info-wrapper {
+            width: 100%;
+        }
+
+        .btn-group-action {
+            width: 100%;
+        }
+
+        .btn-action {
+            flex: 1;
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .approval-wrapper {
+            padding: 1.2rem;
+            margin: 0.8rem;
+        }
+
+        .header-section {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .page-title {
+            font-size: 1.4rem;
+        }
+
+        .filter-bar {
+            width: 100%;
+        }
+
+        .filter-select {
+            width: 100%;
+        }
+
+        .table-footer {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .pagination {
+            justify-content: center;
+        }
+    }
+
+    /* Print Styles */
+    @@media print {
+        .approval-wrapper {
+            background: white;
+            box-shadow: none;
+            margin: 0;
+            padding: 1rem;
+        }
+
+        .btn-action,
+        .filter-bar,
+        .pagination {
+            display: none !important;
+        }
+
+        .table td {
+            border: 1px solid #ddd;
+        }
+    }
+
+    /* Custom Scrollbar */
+    .table-responsive::-webkit-scrollbar {
+        height: 8px;
+        width: 8px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 10px;
+    }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary-dark));
+        }
+
+    /* Loading State */
+    .loading-state {
+        text-align: center;
+        padding: 4rem;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f0f0f0;
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+<div class="approval-wrapper">
+    <div class="header-section">
+        <h2 class="page-title">
+            <i class="fas fa-user-check text-primary"></i>
+            Pending Approvals
+            @if (Model.Any())
+            {
+                <span class="count-badge">@Model.Count() New</span>
+            }
+        </h2>
+        <p class="text-muted">Review and verify new faculty registrations before they access the system.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert custom-alert alert-dismissible fade show animate__animated animate__fadeInDown" role="alert">
+            <i class="fas fa-check-circle text-success me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="approval-card">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Applicant Details</th>
+                        <th>Email Address</th>
+                        <th>Registered Date</th>
+                        <th class="text-center">Review Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">
+                                    <i class="fas fa-inbox empty-icon"></i>
+                                    <h4 class="text-muted">All caught up!</h4>
+                                    <p class="text-light">No pending faculty applications at the moment.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle me-3" style="width: 40px; height: 40px; background: var(--primary-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                            @user.Username.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <p class="user-name">@user.Username</p>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted"><i class="far fa-envelope me-2 text-primary"></i>@user.Email</span>
+                                </td>
+                                <td>
+                                    <div class="reg-date">
+                                        <i class="far fa-calendar-alt"></i> @user.CreatedDate.ToString("dd MMM yyyy")
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <form asp-action="ApproveFaculty" method="post">
+                                            <input type="hidden" name="id" value="@user.UserId" />
+                                            <button type="submit" class="btn-action btn-approve">
+                                                <i class="fas fa-check me-1"></i> Approve
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="RejectFaculty" method="post"
+                                              onsubmit="return confirm('Are you sure you want to reject this applicant?');">
+                                            <input type="hidden" name="id" value="@user.UserId" />
+                                            <button type="submit" class="btn-action btn-reject">
+                                                <i class="fas fa-times me-1"></i> Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

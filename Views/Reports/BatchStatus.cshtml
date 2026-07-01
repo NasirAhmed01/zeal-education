@@ -1,0 +1,821 @@
+﻿@model ZealEducationManager.ViewModels.BatchReportViewModel
+
+@{
+    ViewData["Title"] = "Batch Status Report";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b2270;
+        --soft-purple-bg: #f8f7ff;
+        --border-purple: #e2d9f3;
+        --accent-purple: #9d72e9;
+    }
+
+    .report-header {
+        background: linear-gradient(135deg, var(--dark-purple), var(--primary-purple));
+        padding: 30px;
+        border-radius: 20px;
+        color: white;
+        box-shadow: 0 10px 25px rgba(111, 66, 193, 0.2);
+    }
+
+    /* Filter Styling */
+    .filter-card {
+        border: none;
+        border-radius: 15px;
+        background: white;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .btn-purple-outline {
+        border: 2px solid var(--primary-purple);
+        color: var(--primary-purple);
+        font-weight: 600;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+        .btn-purple-outline:hover, .btn-purple-active {
+            background-color: var(--primary-purple);
+            color: white !important;
+        }
+
+    /* Stat Card Custom */
+    .stat-card-premium {
+        background: white;
+        border-left: 5px solid var(--primary-purple);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: 0.3s;
+    }
+
+        .stat-card-premium:hover {
+            transform: translateY(-5px);
+        }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .stat-number {
+        color: var(--dark-purple);
+        font-size: 2.2rem;
+        font-weight: 800;
+    }
+
+    /* Table Styling */
+    .report-table-card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .table thead th {
+        background-color: var(--soft-purple-bg);
+        color: var(--dark-purple);
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        border: none;
+        padding: 15px;
+    }
+
+    .table td {
+        vertical-align: middle;
+        padding: 15px;
+        color: #4a5568;
+    }
+
+    /* Progress Bar */
+    .progress-custom {
+        height: 10px;
+        border-radius: 10px;
+        background-color: #edf2f7;
+    }
+
+    .pg-purple {
+        background-color: var(--accent-purple);
+    }
+
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    <style >
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --deep-purple: #361a5e;
+        --soft-purple-bg: #f9f7ff;
+        --border-purple: #e6def5;
+        --accent-purple: #8c5fd9;
+        --neon-purple: #9d72e9;
+        --success-green: #10b981;
+        --warning-orange: #f59e0b;
+        --danger-red: #ef4444;
+        --gray-soft: #6b7280;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(145deg, #f9f8ff 0%, #f2effa 100%);
+        margin: 0;
+        padding: 30px;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* ===== REPORT HEADER - PREMIUM GRADIENT ===== */
+    .report-header {
+        background: linear-gradient(145deg, #2f1952, #4a1f8c, #6f42c1, #8551d9);
+        padding: 36px 40px;
+        border-radius: 32px;
+        color: white;
+        box-shadow: 0 20px 45px -12px rgba(74, 31, 140, 0.35);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 32px;
+    }
+
+        .report-header::after {
+            content: "📊";
+            position: absolute;
+            right: 30px;
+            top: 15px;
+            font-size: 6rem;
+            opacity: 0.1;
+            transform: rotate(5deg);
+            pointer-events: none;
+        }
+
+        .report-header::before {
+            content: "";
+            position: absolute;
+            bottom: -50px;
+            left: -40px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+
+        .report-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .report-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+    /* ===== FILTER CARD - GLASS PREMIUM ===== */
+    .filter-card {
+        border: none;
+        border-radius: 24px;
+        background: white;
+        box-shadow: 0 15px 35px -10px rgba(74, 31, 140, 0.08);
+        padding: 24px 28px;
+        margin-bottom: 32px;
+        border: 1px solid rgba(255,255,255,0.5);
+        backdrop-filter: blur(4px);
+        transition: all 0.3s ease;
+    }
+
+        .filter-card:hover {
+            box-shadow: 0 20px 45px -12px rgba(111, 66, 193, 0.12);
+        }
+
+    .filter-title {
+        color: var(--dark-purple);
+        font-weight: 700;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .filter-title::before {
+            content: "⚙️";
+            font-size: 1.1rem;
+        }
+
+    /* ===== FILTER BUTTONS ===== */
+    .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .btn-purple-outline {
+        border: 2px solid var(--border-purple);
+        background: white;
+        color: var(--dark-purple);
+        font-weight: 650;
+        border-radius: 40px;
+        padding: 12px 28px;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        letter-spacing: 0.02em;
+    }
+
+        .btn-purple-outline i {
+            color: var(--primary-purple);
+        }
+
+        .btn-purple-outline:hover {
+            border-color: var(--primary-purple);
+            background: var(--soft-purple-bg);
+            color: var(--dark-purple);
+            transform: translateY(-2px);
+        }
+
+    .btn-purple-active {
+        background: linear-gradient(145deg, var(--primary-purple), var(--dark-purple));
+        color: white !important;
+        border-color: transparent;
+        box-shadow: 0 8px 18px -6px rgba(111, 66, 193, 0.4);
+    }
+
+        .btn-purple-active i {
+            color: white;
+        }
+
+        .btn-purple-active:hover {
+            background: linear-gradient(145deg, var(--dark-purple), var(--deep-purple));
+            color: white !important;
+        }
+
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-bottom: 36px;
+    }
+
+    .stat-card-premium {
+        background: white;
+        border-left: 6px solid var(--primary-purple);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 10px 25px -8px rgba(0,0,0,0.04);
+        transition: all 0.25s ease;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(111,66,193,0.08);
+        border-left-width: 6px;
+    }
+
+        .stat-card-premium::after {
+            content: "";
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(111,66,193,0.03) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+
+        .stat-card-premium:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -12px rgba(111, 66, 193, 0.18);
+            border-color: rgba(111,66,193,0.2);
+            border-left-width: 6px;
+        }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        background: linear-gradient(145deg, #f1edff, #e8e0ff);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-purple);
+        font-size: 1.6rem;
+        margin-bottom: 16px;
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+    }
+
+    .stat-number {
+        color: var(--dark-purple);
+        font-size: 2.4rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 6px;
+        letter-spacing: -0.02em;
+    }
+
+    .stat-trend {
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: #10b981;
+        font-weight: 600;
+    }
+
+        .stat-trend.negative {
+            color: #ef4444;
+        }
+
+    /* ===== REPORT TABLE CARD ===== */
+    .report-table-card {
+        border: none;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 20px 45px -15px rgba(74, 31, 140, 0.1);
+        background: white;
+        margin-top: 16px;
+        transition: all 0.3s ease;
+    }
+
+        .report-table-card:hover {
+            box-shadow: 0 25px 55px -15px rgba(111, 66, 193, 0.15);
+        }
+
+    .table-responsive {
+        padding: 24px;
+    }
+
+    /* ===== CUSTOM TABLE ===== */
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        margin-bottom: 0;
+    }
+
+        .table thead th {
+            background: linear-gradient(145deg, #f5f0ff, #ede8ff);
+            color: var(--dark-purple);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            border: none;
+            padding: 18px 20px;
+            font-weight: 800;
+            border-radius: 16px;
+        }
+
+            .table thead th:first-child {
+                border-radius: 20px 0 0 20px;
+            }
+
+            .table thead th:last-child {
+                border-radius: 0 20px 20px 0;
+            }
+
+        .table td {
+            vertical-align: middle;
+            padding: 18px 20px;
+            color: #1f2937;
+            background: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover td {
+                background: #fcfaff;
+                transform: scale(1.01);
+                box-shadow: 0 8px 18px -6px rgba(111,66,193,0.12);
+            }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-custom {
+        height: 8px;
+        border-radius: 20px;
+        background-color: #edf2f7;
+        overflow: hidden;
+        width: 100%;
+        max-width: 140px;
+    }
+
+    .pg-purple {
+        background: linear-gradient(90deg, var(--primary-purple), var(--accent-purple));
+        height: 100%;
+        border-radius: 20px;
+        position: relative;
+        box-shadow: 0 0 10px rgba(111,66,193,0.3);
+    }
+
+    .pg-success {
+        background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    .pg-warning {
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    /* ===== BADGE STATUS ===== */
+    .badge-status {
+        padding: 8px 18px;
+        border-radius: 40px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgba(255,255,255,0.3);
+        backdrop-filter: blur(2px);
+    }
+
+        .badge-status.completed {
+            background: linear-gradient(145deg, #e0f7ec, #d1f0e2);
+            color: #0a5b44;
+        }
+
+        .badge-status.pending {
+            background: linear-gradient(145deg, #fef3c7, #fde9b6);
+            color: #92400e;
+        }
+
+        .badge-status.in-progress {
+            background: linear-gradient(145deg, #e0f2fe, #cae9ff);
+            color: #0369a1;
+        }
+
+    /* ===== REPORT FOOTER ===== */
+    .report-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px 28px;
+        background: #faf9ff;
+        border-top: 1px solid #edeaf2;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .report-summary {
+        color: #6b5f85;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .btn-export {
+        background: white;
+        border: 2px solid var(--border-purple);
+        color: var(--dark-purple);
+        padding: 12px 28px;
+        border-radius: 40px;
+        font-weight: 650;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.2s;
+    }
+
+        .btn-export:hover {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-export::before {
+            content: "📥";
+            font-size: 1rem;
+        }
+
+    /* ===== RESPONSIVE ===== */
+    @@media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        body {
+            padding: 20px;
+        }
+
+        .report-header {
+            padding: 28px;
+        }
+
+            .report-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .report-header::after {
+                font-size: 4rem;
+            }
+
+        .filter-card {
+            padding: 20px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+        }
+
+        .table-responsive {
+            padding: 16px;
+        }
+
+        .report-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-export {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .report-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .report-header::after {
+            font-size: 3rem;
+            right: 20px;
+        }
+
+        .stat-card-premium {
+            padding: 20px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+        }
+
+        .filter-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-purple-outline {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .report-header,
+    .filter-card,
+    .stats-grid,
+    .report-table-card {
+        animation: slideUp 0.5s ease-out forwards;
+    }
+
+        .stats-grid > * {
+            animation: slideUp 0.5s ease-out forwards;
+            animation-delay: calc(var(--i, 0) * 0.1s);
+        }
+
+    /* ===== CUSTOM SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f4f0fc;
+        border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #b09fcc;
+        border-radius: 20px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8f7ab3;
+        }
+
+    /* ===== PRINT STYLES ===== */
+    @@media print {
+        .report-header {
+            background: #6f42c1;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .btn-purple-outline,
+        .btn-export,
+        .filter-card {
+            display: none !important;
+        }
+
+        .report-table-card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+
+        .progress-custom {
+            border: 1px solid #ccc;
+        }
+    }
+
+    /* ===== TOOLTIP ===== */
+    .info-tooltip {
+        display: inline-flex;
+        margin-left: 6px;
+        color: #b09fcc;
+        font-size: 0.8rem;
+        cursor: help;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        align-items: center;
+        justify-content: center;
+        background: #f1ecfe;
+    }
+
+    /* ===== CHART CONTAINER ===== */
+    .chart-container {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        border: 1px solid #edeaf2;
+        margin-top: 24px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="report-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 fw-bold"><i class="fas fa-chart-pie me-2"></i>@Model.ReportTitle</h2>
+            <p class="mb-0 opacity-75">Real-time batch occupancy and status insights</p>
+        </div>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-light rounded-pill px-4 fw-bold text-primary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <div class="filter-card card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@Url.Action("BatchStatus")"
+                   class="btn btn-purple-outline @(string.IsNullOrEmpty(ViewBag.StatusFilter) ? "btn-purple-active" : "")">
+                    All Batches
+                </a>
+                <a href="@Url.Action("BatchStatus", new { status = "Starting" })"
+                   class="btn btn-purple-outline @(ViewBag.StatusFilter == "Starting" ? "btn-purple-active" : "")">
+                    🚀 Starting Soon
+                </a>
+                <a href="@Url.Action("BatchStatus", new { status = "Ending" })"
+                   class="btn btn-purple-outline @(ViewBag.StatusFilter == "Ending" ? "btn-purple-active" : "")">
+                    🏁 Ending Soon
+                </a>
+                <a href="@Url.Action("BatchStatus", new { status = "Active" })"
+                   class="btn btn-purple-outline @(ViewBag.StatusFilter == "Active" ? "btn-purple-active" : "")">
+                    ⚡ Active Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card-premium">
+                <div class="stat-label">Reported Batches</div>
+                <div class="stat-number">@Model.TotalBatches</div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Batches.Any())
+    {
+        <div class="report-table-card card">
+            <div class="card-header bg-white py-3 border-0">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-list me-2 text-primary"></i>Batch Breakdown</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Batch Info</th>
+                            <th>Academic Details</th>
+                            <th>Timeline</th>
+                            <th>Occupancy</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var batch in Model.Batches)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">@batch.BatchCode</div>
+                                    <small class="text-muted">@batch.BatchName</small>
+                                </td>
+                                <td>
+                                    <div class="small fw-bold">@batch.CourseName</div>
+                                    <div class="small text-muted"><i class="fas fa-user-tie me-1"></i>@(batch.FacultyName ?? "TBD")</div>
+                                </td>
+                                <td>
+                                    <div class="small"><span class="text-muted">Start:</span> @batch.StartDate.ToString("dd MMM yyyy")</div>
+                                    <div class="small"><span class="text-muted">End:</span> @(batch.EndDate?.ToString("dd MMM yyyy") ?? "---")</div>
+                                </td>
+                                <td style="width: 200px;">
+                                    <div class="d-flex justify-content-between mb-1 small">
+                                        <span>@batch.CurrentStrength / @batch.MaxStudents Students</span>
+                                        <span class="fw-bold">@batch.OccupancyPercentage%</span>
+                                    </div>
+                                    <div class="progress progress-custom">
+                                        <div class="progress-bar @(batch.OccupancyPercentage >= 90 ? "bg-danger" : batch.OccupancyPercentage >= 60 ? "pg-purple" : "bg-success")"
+                                             role="progressbar"
+                                             style="width: @batch.OccupancyPercentage%">
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (batch.Status == "Active")
+                                    {
+                                        <span class="badge-status bg-success bg-opacity-10 text-success">Active</span>
+                                    }
+                                    else if (batch.Status == "Upcoming")
+                                    {
+                                        <span class="badge-status bg-info bg-opacity-10 text-info">Upcoming</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status bg-secondary bg-opacity-10 text-secondary">@batch.Status</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-custom bg-white border-0 shadow-sm rounded-4 p-4 text-center">
+            <i class="fas fa-folder-open fa-3x mb-3 text-muted"></i>
+            <h5 class="text-dark">No data found</h5>
+            <p class="text-muted mb-0">Try changing your filters to see more results.</p>
+        </div>
+    }
+</div>

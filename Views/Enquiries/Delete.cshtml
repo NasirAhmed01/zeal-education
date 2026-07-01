@@ -1,0 +1,133 @@
+@model ZealEducationManager.Models.Enquiry
+
+@{
+    ViewData["Title"] = "Delete Enquiry";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-purple fw-bold mb-0">
+            <i class="fas fa-trash-alt me-2 text-danger"></i>Remove Enquiry
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-purple shadow-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center mb-4 p-3 rounded-4">
+                <i class="fas fa-exclamation-circle fa-2x me-3"></i>
+                <div>
+                    <h6 class="mb-0 fw-bold">Are you absolutely sure?</h6>
+                    <small>Deleting this enquiry will remove all associated lead data from the system permanently.</small>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-lg delete-card">
+                <div class="card-header bg-purple-gradient text-white p-4">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Enquiry Summary</h5>
+                </div>
+
+                <div class="card-body p-4 bg-purple-light">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="text-purple fw-bold small text-uppercase">Enquiry No</label>
+                            <p class="fs-5 fw-semibold text-dark">@Model.EnquiryNo</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="text-purple fw-bold small text-uppercase">Student Name</label>
+                            <p class="fs-5 fw-semibold text-dark">@Model.StudentName</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="text-purple fw-bold small text-uppercase">Email</label>
+                            <p class="text-muted">@Model.Email</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="text-purple fw-bold small text-uppercase">Phone</label>
+                            <p class="text-muted">@Model.Phone</p>
+                        </div>
+                        <div class="col-12">
+                            <label class="text-purple fw-bold small text-uppercase">Course Interested</label>
+                            <p class="badge bg-purple-soft text-purple p-2 px-3 fs-6">
+                                <i class="fas fa-book-open me-2"></i>@Model.Course?.CourseName
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr class="my-4 opacity-25">
+
+                    <form asp-action="Delete" asp-route-id="@Model.EnquiryId" method="post">
+                        <div class="d-flex gap-3 justify-content-end">
+                            <a asp-action="Index" class="btn btn-light px-4 py-2 border">
+                                <i class="fas fa-times me-1"></i> No, Keep it
+                            </a>
+                            <button type="submit" class="btn btn-danger px-4 py-2 shadow-sm">
+                                <i class="fas fa-check me-1"></i> Yes, Delete Permanently
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #5a2d91;
+        --soft-purple-bg: #fdfcff;
+        --purple-soft-tag: #eee1f7;
+        --purple-gradient: linear-gradient(135deg, #6f42c1 0%, #8e44ad 100%);
+    }
+
+    .text-purple {
+        color: var(--dark-purple);
+    }
+
+    .bg-purple-gradient {
+        background: var(--purple-gradient);
+    }
+
+    .bg-purple-light {
+        background-color: var(--soft-purple-bg);
+    }
+
+    .bg-purple-soft {
+        background-color: var(--purple-soft-tag);
+    }
+
+    .delete-card {
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .btn-outline-purple {
+        border: 2px solid var(--primary-purple);
+        color: var(--primary-purple);
+        font-weight: 600;
+        border-radius: 10px;
+    }
+
+        .btn-outline-purple:hover {
+            background-color: var(--primary-purple);
+            color: white;
+        }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+            transform: scale(1.05);
+        }
+
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+</style>

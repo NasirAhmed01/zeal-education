@@ -1,0 +1,208 @@
+﻿@model ZealEducationManager.Models.Batch
+@{
+    ViewData["Title"] = "Mark Attendance";
+    var today = DateTime.Today;
+    var existing = ViewBag.ExistingAttendance as List<ZealEducationManager.Models.Attendance> ?? new List<ZealEducationManager.Models.Attendance>();
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --bg-purple: #fcfaff;
+    }
+
+    body {
+        background-color: var(--bg-purple);
+    }
+
+    .attendance-header {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(111, 66, 193, 0.05);
+        border-left: 5px solid var(--primary-purple);
+    }
+
+    .batch-name {
+        color: var(--dark-purple);
+        font-weight: 800;
+    }
+
+    .date-badge {
+        background: var(--light-purple);
+        color: var(--primary-purple);
+        font-weight: 600;
+        padding: 8px 20px;
+        border-radius: 50px;
+    }
+
+    /* Table Customization */
+    .attendance-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        overflow: hidden;
+    }
+
+    .custom-table thead {
+        background: var(--primary-purple);
+        color: white;
+    }
+
+        .custom-table thead th {
+            padding: 18px;
+            border: none;
+            font-weight: 500;
+        }
+
+    .student-row {
+        transition: all 0.2s;
+    }
+
+        .student-row:hover {
+            background-color: rgba(111, 66, 193, 0.03);
+        }
+
+    /* Form Controls */
+    .status-select {
+        border: 2px solid var(--light-purple);
+        border-radius: 8px;
+        font-weight: 600;
+        color: var(--dark-purple);
+    }
+
+        .status-select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.1);
+        }
+
+    .remarks-input {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    /* Buttons */
+    .btn-save {
+        background: linear-gradient(45deg, var(--dark-purple), var(--primary-purple));
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(111, 66, 193, 0.3);
+            color: white;
+        }
+
+    .btn-history {
+        color: var(--primary-purple);
+        border: 2px solid var(--primary-purple);
+        padding: 10px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+        .btn-history:hover {
+            background-color: var(--primary-purple);
+            color: white;
+        }
+</style>
+
+<div class="container py-4">
+    <div class="attendance-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="batch-name mb-1"><i class="fas fa-user-check me-2"></i>@Model.BatchName</h2>
+            <p class="text-muted mb-0 small text-uppercase fw-bold">Daily Attendance Management</p>
+        </div>
+        <div class="text-end">
+            <span class="date-badge">
+                <i class="far fa-calendar-alt me-2"></i>@today.ToString("dd MMM, yyyy")
+            </span>
+        </div>
+    </div>
+
+    <form asp-action="Attendance" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="batchId" value="@Model.BatchId" />
+
+        <div class="card attendance-card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle custom-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Student Full Name</th>
+                                <th style="width: 250px;">Attendance Status</th>
+                                <th class="pe-4">Special Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var student in Model.Candidates)
+                            {
+                                var att = existing.FirstOrDefault(a => a.CandidateId == student.CandidateId);
+                                <tr class="student-row">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-3" style="width: 35px; height: 35px; background: var(--light-purple); color: var(--primary-purple); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem;">
+                                                @(student.FullName.Substring(0, 1).ToUpper())
+                                            </div>
+                                            <span class="fw-bold text-dark">@student.FullName</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select name="statuses[@student.CandidateId]" class="form-select status-select">
+                                            <option value="Present" selected="@(att?.Status == "Present")">Present</option>
+                                            <option value="Absent" selected="@(att?.Status == "Absent" || att == null)">Absent</option>
+                                            <option value="Late" selected="@(att?.Status == "Late")">Late</option>
+                                        </select>
+                                    </td>
+                                    <td class="pe-4">
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text bg-white border-end-0"><i class="far fa-comment-alt text-muted"></i></span>
+                                            <input type="text" name="remarks[@student.CandidateId]"
+                                                   value="@att?.Remarks"
+                                                   placeholder="Add note..."
+                                                   class="form-control remarks-input border-start-0" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-3 justify-content-center justify-content-md-start">
+            <button type="submit" class="btn btn-save">
+                <i class="fas fa-cloud-upload-alt me-2"></i>Submit Attendance
+            </button>
+            <a asp-action="AttendanceHistory" asp-route-batchId="@Model.BatchId" class="btn btn-history">
+                <i class="fas fa-history me-2"></i>Attendance History
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Optional: Status color change logic
+        document.querySelectorAll('.status-select').forEach(select => {
+            select.addEventListener('change', function() {
+                if(this.value === 'Absent') this.style.color = '#dc3545';
+                else if(this.value === 'Present') this.style.color = '#28a745';
+                else this.style.color = '#6f42c1';
+            });
+            // Initial trigger
+            select.dispatchEvent(new Event('change'));
+        });
+    </script>
+}

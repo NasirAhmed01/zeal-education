@@ -1,0 +1,219 @@
+﻿@model ZealEducationManager.Models.User
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<style>
+    :root {
+        --primary-color: #6c63ff;
+        --primary-dark: #584ee6;
+        --secondary-color: #7c3aed;
+        --secondary-dark: #6d28d9;
+        --light-bg: #f8f9ff;
+        --text-color: #333;
+        --text-light: #6c757d;
+        --danger-color: #ff4757;
+        --success-color: #2ed573;
+        --border-radius: 12px;
+        --box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        --transition: all 0.3s ease;
+    }
+
+    .profile-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: var(--box-shadow);
+        padding: 40px;
+        max-width: 700px;
+        margin: 2rem auto;
+        border: 1px solid rgba(0,0,0,0.02);
+    }
+
+    /* Profile Image Container */
+    .image-upload-wrapper {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        margin: 0 auto 30px;
+    }
+
+    .profile-preview {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: var(--transition);
+    }
+
+    .image-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(108, 99, 255, 0.6);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        opacity: 0;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .image-upload-wrapper:hover .image-overlay {
+        opacity: 1;
+    }
+
+    .image-upload-wrapper:hover .profile-preview {
+        filter: blur(2px);
+    }
+
+    /* Form Styling */
+    .form-label {
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+
+    .form-control-custom {
+        border-radius: var(--border-radius);
+        padding: 12px 15px;
+        border: 2px solid #f0f0f0;
+        background: #fcfcfc;
+        transition: var(--transition);
+    }
+
+        .form-control-custom:focus {
+            border-color: var(--primary-color);
+            box-shadow: none;
+            background: #fff;
+        }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        padding: 12px 40px;
+        font-weight: 700;
+        width: 100%;
+        margin-top: 20px;
+        transition: var(--transition);
+    }
+
+        .btn-save:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+            color: white;
+        }
+
+    .section-title {
+        text-align: center;
+        font-weight: 800;
+        color: var(--text-color);
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        text-align: center;
+        color: var(--text-light);
+        font-size: 0.85rem;
+        margin-bottom: 30px;
+    }
+
+    .d-none {
+        display: none;
+    }
+
+    .input-group-text {
+        border-radius: 12px 0 0 12px;
+        border: 2px solid #f0f0f0;
+        background: white;
+    }
+
+    .border-end-0 {
+        border-right: 0;
+    }
+
+    .border-start-0 {
+        border-left: 0;
+    }
+</style>
+<div class="container">
+    <div class="profile-card">
+        <h2 class="section-title">Account Settings</h2>
+        <p class="section-subtitle">Update your personal information and profile picture</p>
+
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="UserId" />
+
+            <div class="image-upload-wrapper" onclick="document.getElementById('imageInput').click();">
+                <img src="@(string.IsNullOrEmpty(Model.ProfileImage) ? "/images/default-user.png" : Model.ProfileImage)"
+                     id="previewImg"
+                     class="profile-preview"
+                     alt="Profile" />
+                <div class="image-overlay">
+                    <i class="fas fa-camera fa-2x"></i>
+                </div>
+            </div>
+
+            <input type="file" id="imageInput" name="ProfileImage" class="d-none" accept="image/*" onchange="previewFile()" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0" style="border-radius: 12px 0 0 12px; border: 2px solid #f0f0f0;">
+                            <i class="fas fa-user text-muted"></i>
+                        </span>
+                        <input asp-for="Username" class="form-control form-control-custom border-start-0" style="border-radius: 0 12px 12px 0;" placeholder="Enter username" />
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0" style="border-radius: 12px 0 0 12px; border: 2px solid #f0f0f0;">
+                            <i class="fas fa-envelope text-muted"></i>
+                        </span>
+                        <input asp-for="Email" class="form-control form-control-custom border-start-0" style="border-radius: 0 12px 12px 0;" placeholder="email@example.com" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info border-0 py-2 px-3 mt-3 d-flex align-items-center" style="border-radius: 10px; background: rgba(108, 99, 255, 0.05); color: var(--primary-color);">
+                <i class="fas fa-info-circle me-2"></i>
+                <small>Changing your email will require re-verification.</small>
+            </div>
+
+            <button type="submit" class="btn btn-save">
+                <i class="fas fa-save me-2"></i> Save Changes
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Live preview of image before uploading
+    function previewFile() {
+        const preview = document.getElementById('previewImg');
+        const file = document.getElementById('imageInput').files[0];
+        const reader = new FileReader();
+
+        reader.onloadend = function () {
+            preview.src = reader.result;
+        }
+
+        if (file) {
+            reader.readAsDataURL(file);
+        } else {
+            preview.src = "";
+        }
+    }
+</script>

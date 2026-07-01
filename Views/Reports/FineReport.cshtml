@@ -1,0 +1,913 @@
+@model ZealEducationManager.ViewModels.FineReportViewModel
+
+@{
+    ViewData["Title"] = "Fine Collection Report";
+}
+
+<style>   
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --deep-purple: #361a5e;
+        --soft-purple-bg: #faf8ff;
+        --border-purple: #e6def5;
+        --accent-purple: #9d72e9;
+        --neon-purple: #b794f4;
+        --success-green: #28a745;
+        --success-dark: #1e7e34;
+        --danger-red: #dc3545;
+        --danger-dark: #b02a37;
+        --warning-yellow: #ffc107;
+        --gray-soft: #6b7280;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(145deg, #f9f8ff 0%, #f2effa 100%);
+        margin: 0;
+        padding: 30px;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* ===== REPORT HEADER - PREMIUM GRADIENT ===== */
+    .report-header {
+        background: linear-gradient(145deg, #2f1952, #4a1f8c, #6f42c1, #8551d9);
+        padding: 36px 40px;
+        border-radius: 32px;
+        color: white;
+        box-shadow: 0 20px 45px -12px rgba(74, 31, 140, 0.35);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out;
+    }
+
+        .report-header::after {
+            content: "⚖️";
+            position: absolute;
+            right: 30px;
+            top: 15px;
+            font-size: 6rem;
+            opacity: 0.1;
+            transform: rotate(5deg);
+            pointer-events: none;
+        }
+
+        .report-header::before {
+            content: "";
+            position: absolute;
+            bottom: -50px;
+            left: -40px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+
+        .report-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .report-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+    /* ===== FILTER CARD - GLASS PREMIUM ===== */
+    .filter-card {
+        border: none;
+        border-radius: 28px;
+        background: white;
+        box-shadow: 0 15px 35px -10px rgba(74, 31, 140, 0.08);
+        padding: 28px 30px;
+        margin-bottom: 32px;
+        transition: all 0.3s ease;
+        animation: slideUp 0.6s ease-out 0.1s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+        .filter-card:hover {
+            box-shadow: 0 20px 45px -12px rgba(111, 66, 193, 0.15);
+            transform: translateY(-2px);
+        }
+
+    .filter-title {
+        color: var(--dark-purple);
+        font-weight: 700;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .filter-title::before {
+            content: "🔍";
+            font-size: 1.2rem;
+        }
+
+    .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+    }
+
+    /* ===== FILTER BUTTONS - CUSTOM ===== */
+    .btn-purple-outline {
+        border: 2px solid var(--primary-purple);
+        background: white;
+        color: var(--primary-purple);
+        font-weight: 700;
+        border-radius: 50px;
+        padding: 12px 28px;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        letter-spacing: 0.02em;
+        margin-right: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+
+        .btn-purple-outline i {
+            color: var(--primary-purple);
+            font-size: 0.95rem;
+        }
+
+        .btn-purple-outline:hover {
+            background: linear-gradient(145deg, var(--primary-purple), var(--dark-purple)) !important;
+            color: white !important;
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(111, 66, 193, 0.4) !important;
+        }
+
+            .btn-purple-outline:hover i {
+                color: white;
+            }
+
+    .btn-active-purple {
+        background: linear-gradient(145deg, var(--primary-purple), var(--dark-purple)) !important;
+        color: white !important;
+        border-color: transparent !important;
+        box-shadow: 0 8px 18px -6px rgba(111, 66, 193, 0.3) !important;
+    }
+
+        .btn-active-purple i {
+            color: white !important;
+        }
+
+    /* ===== SEARCH INPUT ===== */
+    .search-wrapper {
+        position: relative;
+        flex: 1;
+        min-width: 260px;
+    }
+
+    .search-input {
+        border-radius: 50px;
+        border: 2px solid #ece6f5;
+        padding: 12px 24px 12px 52px;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        background: white;
+        color: #1e1e2c;
+        font-weight: 500;
+        width: 100%;
+    }
+
+        .search-input:hover {
+            border-color: #cbbde2;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 5px rgba(111, 66, 193, 0.08);
+            outline: none;
+        }
+
+    .search-icon {
+        position: absolute;
+        left: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary-purple);
+        font-size: 1rem;
+    }
+
+        .search-icon::before {
+            content: "🔍";
+        }
+
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px;
+        margin-bottom: 36px;
+    }
+
+    /* ===== FINE STAT CARD ===== */
+    .fine-stat-card {
+        background: white;
+        border: none;
+        border-radius: 24px;
+        padding: 26px;
+        box-shadow: 0 15px 35px -10px rgba(0,0,0,0.05);
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        border-top: 6px solid var(--primary-purple);
+        position: relative;
+        overflow: hidden;
+        animation: slideUp 0.6s ease-out forwards;
+        opacity: 0;
+    }
+
+    .stats-grid .fine-stat-card:nth-child(1) {
+        animation-delay: 0.2s;
+    }
+
+    .stats-grid .fine-stat-card:nth-child(2) {
+        animation-delay: 0.3s;
+    }
+
+    .stats-grid .fine-stat-card:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    .stats-grid .fine-stat-card:nth-child(4) {
+        animation-delay: 0.5s;
+    }
+
+    .fine-stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 25px 50px -12px rgba(111, 66, 193, 0.15);
+    }
+
+    .fine-stat-card::after {
+        content: "";
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        width: 120px;
+        height: 120px;
+        background: radial-gradient(circle, rgba(111,66,193,0.03) 0%, rgba(255,255,255,0) 70%);
+        border-radius: 50%;
+    }
+
+    .card-icon {
+        width: 54px;
+        height: 54px;
+        background: linear-gradient(145deg, #f1edff, #e8e0ff);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-purple);
+        font-size: 1.8rem;
+        margin-bottom: 18px;
+        transition: 0.3s;
+    }
+
+    .fine-stat-card:hover .card-icon {
+        background: linear-gradient(145deg, var(--primary-purple), var(--dark-purple));
+        color: white;
+        transform: rotate(5deg) scale(1.05);
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 8px;
+    }
+
+    .stat-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        display: block;
+        margin-top: 5px;
+        color: #1e1e2c;
+        letter-spacing: -0.02em;
+        line-height: 1;
+    }
+
+    .stat-trend {
+        font-size: 0.8rem;
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #10b981;
+        font-weight: 600;
+    }
+
+        .stat-trend.negative {
+            color: var(--danger-red);
+        }
+
+    /* ===== REPORT TABLE CARD ===== */
+    .report-table-card {
+        border: none;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 20px 45px -15px rgba(74, 31, 140, 0.1);
+        background: white;
+        animation: slideUp 0.6s ease-out 0.6s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+        transition: all 0.3s ease;
+    }
+
+        .report-table-card:hover {
+            box-shadow: 0 25px 55px -15px rgba(111, 66, 193, 0.15);
+        }
+
+    .card-header-custom {
+        background: linear-gradient(145deg, #faf9ff, #f5f0ff);
+        padding: 24px 28px;
+        border-bottom: 1px solid #edeaf2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .card-title {
+        color: var(--dark-purple);
+        font-weight: 750;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+    }
+
+        .card-title::before {
+            content: "📋";
+            font-size: 1.2rem;
+        }
+
+    .header-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-export {
+        background: white;
+        border: 2px solid #e4dcf0;
+        color: var(--dark-purple);
+        padding: 10px 24px;
+        border-radius: 40px;
+        font-weight: 650;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+
+        .btn-export:hover {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-export::before {
+            content: "📥";
+            font-size: 0.95rem;
+        }
+
+    /* ===== TABLE RESPONSIVE ===== */
+    .table-responsive {
+        padding: 24px;
+        overflow-x: auto;
+    }
+
+    /* ===== CUSTOM TABLE ===== */
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+        margin-bottom: 0;
+    }
+
+        .table thead th {
+            background: linear-gradient(145deg, #f5f0ff, #ede8ff);
+            color: var(--dark-purple);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            border: none;
+            padding: 18px 20px;
+            font-weight: 800;
+            border-radius: 16px;
+        }
+
+            .table thead th:first-child {
+                border-radius: 20px 0 0 20px;
+            }
+
+            .table thead th:last-child {
+                border-radius: 0 20px 20px 0;
+            }
+
+        .table td {
+            vertical-align: middle;
+            padding: 18px 20px;
+            background: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            color: #1f2937;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover td {
+                background: #fcfaff;
+                transform: scale(1.01);
+                box-shadow: 0 8px 18px -6px rgba(111,66,193,0.12);
+            }
+
+    /* ===== CUSTOM BADGES ===== */
+    .badge-paid {
+        background: linear-gradient(145deg, rgba(40, 167, 69, 0.08), rgba(40, 167, 69, 0.12));
+        color: #1e7e34;
+        font-weight: 700;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(40, 167, 69, 0.2);
+    }
+
+        .badge-paid::before {
+            content: "●";
+            color: #28a745;
+            font-size: 0.9rem;
+        }
+
+    .badge-unpaid {
+        background: linear-gradient(145deg, rgba(220, 53, 69, 0.08), rgba(220, 53, 69, 0.12));
+        color: #b02a37;
+        font-weight: 700;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(220, 53, 69, 0.2);
+    }
+
+        .badge-unpaid::before {
+            content: "●";
+            color: #dc3545;
+            font-size: 0.9rem;
+        }
+
+    .badge-partial {
+        background: linear-gradient(145deg, rgba(255, 193, 7, 0.08), rgba(255, 193, 7, 0.12));
+        color: #856404;
+        font-weight: 700;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(255, 193, 7, 0.2);
+    }
+
+        .badge-partial::before {
+            content: "◔";
+            color: #ffc107;
+            font-size: 0.9rem;
+        }
+
+    /* ===== AMOUNT STYLING ===== */
+    .amount {
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .currency {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-right: 2px;
+    }
+
+    /* ===== FOOTER SUMMARY ===== */
+    .table-footer {
+        background: linear-gradient(145deg, #faf9ff, #f5f0ff);
+        padding: 20px 28px;
+        border-top: 1px solid #edeaf2;
+        display: flex;
+        justify-content: flex-end;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+
+    .footer-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .footer-label {
+        color: #6b5f85;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .footer-value {
+        color: var(--dark-purple);
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    /* ===== PAGINATION ===== */
+    .pagination {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 20px 28px;
+        background: white;
+        border-top: 1px solid #edeaf2;
+    }
+
+    .page-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: white;
+        color: #4a4a5e;
+        font-weight: 600;
+        transition: 0.2s;
+        border: 1px solid #edeaf2;
+        cursor: pointer;
+    }
+
+        .page-btn:hover,
+        .page-btn.active {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+        }
+
+    /* ===== ANIMATIONS ===== */
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @@media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .filter-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-purple-outline {
+            margin-right: 0;
+            justify-content: center;
+        }
+
+        .search-wrapper {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        body {
+            padding: 20px;
+        }
+
+        .report-header {
+            padding: 28px;
+        }
+
+            .report-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .report-header::after {
+                font-size: 4rem;
+            }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+        }
+
+        .card-header-custom {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .btn-export {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-footer {
+            flex-direction: column;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .pagination {
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .report-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .report-header::after {
+            font-size: 3rem;
+            right: 20px;
+        }
+
+        .fine-stat-card {
+            padding: 22px;
+        }
+
+        .stat-number {
+            font-size: 1.6rem;
+        }
+
+        .table {
+            min-width: 700px;
+        }
+
+        .btn-purple-outline {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* ===== CUSTOM SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f4f0fc;
+        border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #b09fcc;
+        border-radius: 20px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8f7ab3;
+        }
+
+    /* ===== PRINT STYLES ===== */
+    @@media print {
+        .report-header {
+            background: #6f42c1;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .filter-card,
+        .header-actions,
+        .btn-export,
+        .pagination {
+            display: none !important;
+        }
+
+        .report-table-card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+
+        .badge-paid, .badge-unpaid, .badge-partial {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+
+    /* ===== TREND INDICATORS ===== */
+    .trend-up {
+        color: #28a745;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .trend-up::after {
+            content: "↑";
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+    .trend-down {
+        color: #dc3545;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .trend-down::after {
+            content: "↓";
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+    /* ===== FINE ID PILL ===== */
+    .fine-id {
+        background: linear-gradient(145deg, #f1edff, #e8e0ff);
+        color: var(--dark-purple);
+        padding: 6px 16px;
+        border-radius: 40px;
+        font-weight: 700;
+        font-family: 'SF Mono', 'Consolas', monospace;
+        font-size: 0.8rem;
+        display: inline-block;
+        border: 1px solid rgba(111,66,193,0.2);
+    }
+</style>
+   
+
+<div class="container-fluid py-4">
+    <div class="report-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 fw-bold"><i class="fas fa-gavel me-2"></i>Fine Management Report</h2>
+            <p class="mb-0 opacity-75">Overview of disciplinary charges and collection status</p>
+        </div>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-light rounded-pill px-4 fw-bold text-primary shadow-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to Reports
+        </a>
+    </div>
+
+    <div class="filter-card card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="@Url.Action("FineReport")"
+                   class="btn btn-purple-outline @(ViewBag.IsPaidFilter == null ? "btn-active-purple" : "")">
+                    <i class="fas fa-border-all me-1"></i> All Fines
+                </a>
+                <a href="@Url.Action("FineReport", new { isPaid = true })"
+                   class="btn btn-purple-outline @(ViewBag.IsPaidFilter == true ? "btn-active-purple" : "")">
+                    <i class="fas fa-check-circle me-1"></i> Paid Only
+                </a>
+                <a href="@Url.Action("FineReport", new { isPaid = false })"
+                   class="btn btn-purple-outline @(ViewBag.IsPaidFilter == false ? "btn-active-purple" : "")">
+                    <i class="fas fa-clock me-1"></i> Unpaid Only
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="fine-stat-card">
+                <div class="stat-label">Total Penalties</div>
+                <span class="stat-number text-dark">₹@Model.TotalFines.ToString("N2")</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="fine-stat-card" style="border-top-color: #28a745;">
+                <div class="stat-label">Amount Collected</div>
+                <span class="stat-number text-success">₹@Model.TotalPaid.ToString("N2")</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="fine-stat-card" style="border-top-color: #dc3545;">
+                <div class="stat-label">Pending Collection</div>
+                <span class="stat-number text-danger">₹@Model.TotalUnpaid.ToString("N2")</span>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Fines.Any())
+    {
+        <div class="report-table-card card border-0">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-list-ul me-2 text-primary"></i>Fine Record Ledger</h5>
+                <span class="badge bg-soft-purple text-primary rounded-pill px-3 py-2 border">@Model.Fines.Count Records</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Student Details</th>
+                            <th>Amount</th>
+                            <th>Reason / Category</th>
+                            <th>Issued Date</th>
+                            <th>Settlement Date</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fine in Model.Fines)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">@fine.CandidateName</div>
+                                    <small class="text-muted">Reg: @fine.RegistrationNo</small>
+                                </td>
+                                <td><span class="fw-bold">₹@fine.FineAmount.ToString("N0")</span></td>
+                                <td>
+                                    <span class="text-muted small d-block" style="max-width: 200px;">@fine.Reason</span>
+                                </td>
+                                <td><span class="small text-secondary">@fine.FineDate.ToString("dd MMM yyyy")</span></td>
+                                <td>
+                                    <span class="small @(fine.PaymentDate == null ? "text-danger" : "text-muted")">
+                                        @(fine.PaymentDate?.ToString("dd MMM yyyy") ?? "Not Settled")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (fine.IsPaid)
+                                    {
+                                        <span class="badge-paid">Paid</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-unpaid">Unpaid</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert bg-white shadow-sm border-0 rounded-4 p-5 text-center mt-3">
+            <i class="fas fa-search fa-3x text-muted mb-3 opacity-25"></i>
+            <h5 class="text-dark fw-bold">No Records Match</h5>
+            <p class="text-muted">No fine records found for the selected filter criteria.</p>
+        </div>
+    }
+</div>

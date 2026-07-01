@@ -1,0 +1,1078 @@
+﻿@model ZealEducationManager.ViewModels.StudentReportViewModel
+
+@{
+    ViewData["Title"] = "Students by Status";
+}
+
+<style>
+    <style >
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --deep-purple: #361a5e;
+        --soft-purple-bg: #f5f0ff; /* Slightly richer soft purple */
+        --border-purple: #e6def5;
+        --accent-purple: #8e44ad;
+        --neon-purple: #b794f4;
+        --white-card: #ffffff;
+        --success-green: #2e7d32;
+        --success-light: #e8f5e9;
+        --info-blue: #1565c0;
+        --info-light: #e3f2fd;
+        --warning-yellow: #f57f17;
+        --warning-light: #fff8e1;
+        --gray-dark: #616161;
+        --gray-light: #f5f5f5;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(145deg, #f9f8ff 0%, #f2effa 100%);
+        margin: 0;
+        padding: 30px;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* ===== STATUS HEADER - MESH GRADIENT ===== */
+    .status-header {
+        background: linear-gradient(145deg, #2f1952, #4a1f8c, #6f42c1, #8e44ad);
+        padding: 40px 36px;
+        border-radius: 32px;
+        color: white;
+        box-shadow: 0 25px 45px -15px rgba(74, 31, 140, 0.4);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out;
+    }
+
+        .status-header::after {
+            content: "📊";
+            position: absolute;
+            right: 30px;
+            top: 15px;
+            font-size: 7rem;
+            opacity: 0.08;
+            transform: rotate(8deg);
+            pointer-events: none;
+        }
+
+        .status-header::before {
+            content: "";
+            position: absolute;
+            bottom: -60px;
+            left: -50px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .status-header h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .status-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 400;
+        }
+
+    .header-stats {
+        display: flex;
+        gap: 32px;
+        margin-top: 24px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .header-stat-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header-stat-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        opacity: 0.8;
+        margin-bottom: 4px;
+    }
+
+    .header-stat-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px;
+        margin-bottom: 36px;
+    }
+
+    /* ===== STAT CARDS - FLOATING GLASS STYLE ===== */
+    .stat-card-custom {
+        background: var(--white-card);
+        border: 1px solid rgba(111, 66, 193, 0.08);
+        border-radius: 28px;
+        padding: 28px 25px;
+        text-align: center;
+        box-shadow: 0 15px 30px -10px rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+        animation: slideUp 0.6s ease-out forwards;
+        opacity: 0;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .stats-grid .stat-card-custom:nth-child(1) {
+        animation-delay: 0.15s;
+    }
+
+    .stats-grid .stat-card-custom:nth-child(2) {
+        animation-delay: 0.25s;
+    }
+
+    .stats-grid .stat-card-custom:nth-child(3) {
+        animation-delay: 0.35s;
+    }
+
+    .stats-grid .stat-card-custom:nth-child(4) {
+        animation-delay: 0.45s;
+    }
+
+    .stat-card-custom::after {
+        content: "";
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 120px;
+        height: 120px;
+        background: radial-gradient(circle, rgba(142,68,173,0.04) 0%, rgba(255,255,255,0) 70%);
+        border-radius: 50%;
+        transition: 0.5s;
+    }
+
+    .stat-card-custom:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 25px 45px -12px rgba(111, 66, 193, 0.2);
+        border-color: var(--primary-purple);
+        background: white;
+    }
+
+        .stat-card-custom:hover::after {
+            transform: scale(1.8);
+            background: radial-gradient(circle, rgba(142,68,173,0.06) 0%, rgba(255,255,255,0) 70%);
+        }
+
+    .stat-icon {
+        font-size: 2.2rem;
+        margin-bottom: 16px;
+        color: var(--primary-purple);
+        transition: 0.3s;
+        display: inline-block;
+    }
+
+    .stat-card-custom:hover .stat-icon {
+        transform: scale(1.1) rotate(5deg);
+        color: var(--accent-purple);
+    }
+
+    .stat-label-custom {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .stat-number-custom {
+        font-size: 2.4rem;
+        font-weight: 900;
+        line-height: 1;
+        color: var(--dark-purple);
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+    }
+
+    .stat-trend {
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #10b981;
+        font-weight: 700;
+        background: #e6f7e6;
+        padding: 6px 16px;
+        border-radius: 50px;
+        display: inline-flex;
+        margin-top: 8px;
+    }
+
+        .stat-trend.negative {
+            background: #ffe6e6;
+            color: #dc3545;
+        }
+
+        .stat-trend::after {
+            content: "↑";
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .stat-trend.negative::after {
+            content: "↓";
+        }
+
+    /* ===== FILTER SECTION ===== */
+    .filter-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 20px;
+        background: white;
+        padding: 16px 24px;
+        border-radius: 50px;
+        border: 1px solid #edeaf2;
+        box-shadow: 0 8px 20px -8px rgba(0,0,0,0.03);
+        animation: slideUp 0.6s ease-out 0.5s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .filter-group {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        background: white;
+        border: 1.5px solid #e4dcf0;
+        color: #4a4a5e;
+        padding: 10px 24px;
+        border-radius: 40px;
+        font-weight: 650;
+        font-size: 0.85rem;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .filter-btn:hover {
+            background: var(--soft-purple-bg);
+            border-color: var(--primary-purple);
+            color: var(--dark-purple);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(145deg, var(--primary-purple), var(--dark-purple));
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 18px -6px rgba(111,66,193,0.3);
+        }
+
+    .search-wrapper {
+        position: relative;
+        min-width: 260px;
+    }
+
+    .search-input {
+        border-radius: 50px;
+        border: 1.5px solid #ece6f5;
+        padding: 12px 24px 12px 52px;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        background: white;
+        color: #1e1e2c;
+        font-weight: 500;
+        width: 100%;
+    }
+
+        .search-input:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 5px rgba(111, 66, 193, 0.06);
+            outline: none;
+        }
+
+    .search-icon {
+        position: absolute;
+        left: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary-purple);
+        font-size: 1rem;
+    }
+
+        .search-icon::before {
+            content: "🔍";
+        }
+
+    /* ===== STATUS TABLE CARD ===== */
+    .status-table-card {
+        border: none;
+        border-radius: 32px;
+        background: white;
+        box-shadow: 0 25px 45px -15px rgba(74, 31, 140, 0.1);
+        overflow: hidden;
+        animation: slideUp 0.6s ease-out 0.6s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+        .status-table-card:hover {
+            box-shadow: 0 30px 55px -15px rgba(111, 66, 193, 0.15);
+        }
+
+    .card-header-custom {
+        background: linear-gradient(145deg, #faf9ff, #f5f0ff);
+        padding: 24px 28px;
+        border-bottom: 1px solid #edeaf2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .card-title {
+        color: var(--dark-purple);
+        font-weight: 750;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+    }
+
+        .card-title::before {
+            content: "📋";
+            font-size: 1.3rem;
+        }
+
+    .table-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-export {
+        background: white;
+        border: 2px solid #e4dcf0;
+        color: var(--dark-purple);
+        padding: 10px 24px;
+        border-radius: 40px;
+        font-weight: 650;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+
+        .btn-export:hover {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-export::before {
+            content: "📥";
+            font-size: 0.95rem;
+        }
+
+    .btn-add {
+        background: linear-gradient(145deg, var(--primary-purple), var(--dark-purple));
+        color: white;
+        border: none;
+        padding: 10px 28px;
+        border-radius: 40px;
+        font-weight: 650;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+        box-shadow: 0 8px 18px -6px rgba(111,66,193,0.3);
+    }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(74,31,140,0.4);
+        }
+
+        .btn-add::before {
+            content: "➕";
+            font-size: 0.9rem;
+        }
+
+    .table-responsive {
+        padding: 24px;
+        overflow-x: auto;
+    }
+
+    /* ===== ENHANCED TABLE ===== */
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        margin-bottom: 0;
+    }
+
+        .table thead th {
+            background: linear-gradient(145deg, #f5f0ff, #ede8ff);
+            color: var(--dark-purple);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            border: none;
+            padding: 20px 18px;
+            border-radius: 20px;
+        }
+
+            .table thead th:first-child {
+                border-radius: 24px 0 0 24px;
+            }
+
+            .table thead th:last-child {
+                border-radius: 0 24px 24px 0;
+            }
+
+        .table tbody td {
+            padding: 18px 18px;
+            border-bottom: none;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.02);
+            color: #1f2937;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover td {
+                background: #fcfaff;
+                transform: scale(1.01);
+                box-shadow: 0 10px 22px -8px rgba(111,66,193,0.12);
+            }
+
+    /* ===== REGISTRATION ID BADGE ===== */
+    .reg-id {
+        background: linear-gradient(145deg, #f1edff, #e8e0ff);
+        color: var(--dark-purple);
+        padding: 6px 16px;
+        border-radius: 40px;
+        font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+        font-weight: 700;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(111,66,193,0.2);
+        letter-spacing: 0.02em;
+    }
+
+        .reg-id::before {
+            content: "🔖";
+            font-size: 0.8rem;
+        }
+
+    /* ===== STATUS BADGES - VIVID COLORS ===== */
+    .badge-soft {
+        padding: 10px 22px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+
+    .bg-active {
+        background: linear-gradient(145deg, #e8f5e9, #dcf0dd);
+        color: #2e7d32;
+        border-color: rgba(46,125,50,0.15);
+    }
+
+        .bg-active::before {
+            content: "●";
+            color: #2e7d32;
+            font-size: 1rem;
+        }
+
+    .bg-completed {
+        background: linear-gradient(145deg, #e3f2fd, #d9ecfc);
+        color: #1565c0;
+        border-color: rgba(21,101,192,0.15);
+    }
+
+        .bg-completed::before {
+            content: "✓";
+            color: #1565c0;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+    .bg-break {
+        background: linear-gradient(145deg, #fff8e1, #fff3d4);
+        color: #f57f17;
+        border-color: rgba(245,127,23,0.15);
+    }
+
+        .bg-break::before {
+            content: "◔";
+            color: #f57f17;
+            font-size: 0.95rem;
+        }
+
+    .bg-discontinued {
+        background: linear-gradient(145deg, #f5f5f5, #eeeeee);
+        color: #616161;
+        border-color: rgba(97,97,97,0.15);
+    }
+
+        .bg-discontinued::before {
+            content: "✕";
+            color: #616161;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+    .bg-pending {
+        background: linear-gradient(145deg, #fff3e0, #ffedd5);
+        color: #e65100;
+        border-color: rgba(230,81,0,0.15);
+    }
+
+        .bg-pending::before {
+            content: "◐";
+            color: #e65100;
+            font-size: 0.95rem;
+        }
+
+    /* ===== USER INFO ===== */
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .user-avatar {
+        width: 42px;
+        height: 42px;
+        background: linear-gradient(145deg, #f1edff, #e8e0ff);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dark-purple);
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .user-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .user-name {
+        font-weight: 700;
+        color: #1e1e2c;
+    }
+
+    .user-email {
+        font-size: 0.7rem;
+        color: #8a7da0;
+    }
+
+    /* ===== ACTION BUTTONS ===== */
+    .action-btns {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-icon {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        border: 1px solid #e4dcf0;
+        background: white;
+        color: #6b5f85;
+        transition: 0.2s;
+        font-size: 1rem;
+    }
+
+        .btn-icon:hover {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+            transform: translateY(-3px);
+        }
+
+        .btn-icon.view:hover {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        .btn-icon.edit:hover {
+            background: #f59e0b;
+            border-color: #f59e0b;
+        }
+
+    /* ===== PAGINATION ===== */
+    .pagination {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 24px 28px;
+        background: white;
+        border-top: 1px solid #edeaf2;
+    }
+
+    .page-btn {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: white;
+        color: #4a4a5e;
+        font-weight: 600;
+        transition: 0.2s;
+        border: 1px solid #edeaf2;
+        cursor: pointer;
+    }
+
+        .page-btn:hover,
+        .page-btn.active {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+        }
+
+    /* ===== FOOTER SUMMARY ===== */
+    .table-footer {
+        background: linear-gradient(145deg, #faf9ff, #f5f0ff);
+        padding: 20px 28px;
+        border-top: 1px solid #edeaf2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .summary-stats {
+        display: flex;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+
+    .summary-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .summary-label {
+        color: #6b5f85;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .summary-value {
+        color: var(--dark-purple);
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(35px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @@media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+            border-radius: 28px;
+        }
+
+        .filter-group {
+            justify-content: center;
+        }
+
+        .search-wrapper {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        body {
+            padding: 20px;
+        }
+
+        .status-header {
+            padding: 32px 28px;
+        }
+
+            .status-header h1 {
+                font-size: 2rem;
+            }
+
+            .status-header::after {
+                font-size: 5rem;
+            }
+
+        .header-stats {
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .stat-number-custom {
+            font-size: 2rem;
+        }
+
+        .card-header-custom {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .table-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-export, .btn-add {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-footer {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .summary-stats {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .pagination {
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .status-header h1 {
+            font-size: 1.6rem;
+        }
+
+        .status-header::after {
+            font-size: 4rem;
+            right: 20px;
+        }
+
+        .header-stat-value {
+            font-size: 1.5rem;
+        }
+
+        .stat-card-custom {
+            padding: 22px;
+        }
+
+        .stat-number-custom {
+            font-size: 1.8rem;
+        }
+
+        .table {
+            min-width: 800px;
+        }
+
+        .filter-group {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .filter-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .summary-stats {
+            flex-direction: column;
+            gap: 12px;
+        }
+    }
+
+    /* ===== CUSTOM SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f4f0fc;
+        border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #b09fcc;
+        border-radius: 20px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8f7ab3;
+        }
+
+    /* ===== PRINT STYLES ===== */
+    @@media print {
+        .status-header {
+            background: #6f42c1;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .filter-bar,
+        .table-actions,
+        .btn-export,
+        .btn-add,
+        .pagination {
+            display: none !important;
+        }
+
+        .status-table-card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+
+        .badge-soft {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        padding: 60px 30px;
+        text-align: center;
+        background: #faf9ff;
+        border-radius: 24px;
+        color: #8a7da0;
+        font-weight: 500;
+    }
+
+        .empty-state::before {
+            content: "📭";
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+    /* ===== TOOLTIP ===== */
+    .tooltip-icon {
+        display: inline-flex;
+        margin-left: 6px;
+        color: #b09fcc;
+        font-size: 0.75rem;
+        cursor: help;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        align-items: center;
+        justify-content: center;
+        background: #f1ecfe;
+    }
+</style>
+
+<div class="container-fluid py-4 px-lg-5">
+    <div class="status-header d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="fw-bold mb-2"><i class="fas fa-chart-pie me-3"></i>@Model.ReportTitle</h1>
+            <p class="opacity-75 mb-0 fw-medium">Real-time student lifecycle and institutional health analytics</p>
+        </div>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-light rounded-pill px-4 py-2 fw-bold text-primary shadow-sm border-0">
+            <i class="fas fa-chevron-left me-2"></i> Dashboard
+        </a>
+    </div>
+
+    <div class="row mb-5 g-4">
+        <div class="col-md-3">
+            <div class="stat-card-custom">
+                <span class="stat-label-custom text-success">Active Enrolled</span>
+                <span class="stat-number-custom text-success">@ViewBag.ActiveCount</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-custom">
+                <span class="stat-label-custom text-info">Completed</span>
+                <span class="stat-number-custom text-info">@ViewBag.CompletedCount</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-custom">
+                <span class="stat-label-custom text-warning">Academic Break</span>
+                <span class="stat-number-custom text-warning">@ViewBag.BreakCount</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-custom">
+                <span class="stat-label-custom text-secondary">Discontinued</span>
+                <span class="stat-number-custom text-secondary">@ViewBag.DiscontinuedCount</span>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Candidates.Any())
+    {
+        <div class="status-table-card card">
+            <div class="card-header bg-white border-0 py-4 px-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-fingerprint me-2 text-primary"></i>Student Registry Manifest</h5>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="window.print()">
+                        <i class="fas fa-download me-1"></i> Export PDF
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Reg. ID</th>
+                            <th>Identity & Contact</th>
+                            <th>Allocation</th>
+                            <th>Academic Track</th>
+                            <th>Enrollment</th>
+                            <th class="text-center">Lifecycle Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var candidate in Model.Candidates)
+                        {
+                            <tr>
+                                <td><span class="reg-id fw-bold">#@candidate.RegistrationNo</span></td>
+                                <td>
+                                    <div class="fw-bold text-dark mb-1">@candidate.FullName</div>
+                                    <div class="text-muted small"><i class="far fa-envelope me-1"></i> @candidate.Email</div>
+                                </td>
+                                <td><span class="text-dark fw-bold" style="font-size: 0.9rem;">@candidate.Batch?.BatchName</span></td>
+                                <td>
+                                    <div class="text-primary fw-bold" style="font-size: 0.85rem;">@candidate.Batch?.Course?.CourseName</div>
+                                </td>
+                                <td>
+                                    <div class="text-muted small fw-bold">@candidate.DateOfJoining.ToString("dd MMM, yyyy")</div>
+                                </td>
+                                <td class="text-center">
+                                    @if (candidate.Status == "Active")
+                                    {
+                                        <span class="badge-soft bg-active">Active</span>
+                                    }
+                                    else if (candidate.Status == "Completed")
+                                    {
+                                        <span class="badge-soft bg-completed">Completed</span>
+                                    }
+                                    else if (candidate.Status == "Break")
+                                    {
+                                        <span class="badge-soft bg-break">On Break</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-soft bg-discontinued">Discontinued</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="status-table-card p-5 text-center">
+            <div class="mb-4">
+                <i class="fas fa-search-minus fa-4x text-muted opacity-25"></i>
+            </div>
+            <h4 class="fw-bold text-dark">No records found</h4>
+            <p class="text-muted mx-auto" style="max-width: 400px;">The database currenty has no student entries for this status report.</p>
+        </div>
+    }
+</div>

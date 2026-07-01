@@ -1,0 +1,155 @@
+@model ZealEducationManager.Models.Exam
+@{
+    ViewData["Title"] = "Schedule Exam";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --light-purple: #f3e5f5;
+        --dark-purple: #4b208c;
+        --accent-purple: #9c27b0;
+    }
+
+    .purple-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(111, 66, 193, 0.1);
+        overflow: hidden;
+    }
+
+    .purple-card-header {
+        background: linear-gradient(45deg, var(--primary-purple), var(--accent-purple));
+        color: white;
+        padding: 20px;
+        border-bottom: none;
+    }
+
+    .form-label {
+        color: var(--dark-purple);
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid var(--light-purple);
+        border-radius: 8px;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25 margin rgba(111, 66, 193, 0.25);
+        }
+
+    .btn-purple {
+        background-color: var(--primary-purple);
+        border: none;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.3s;
+    }
+
+        .btn-purple:hover {
+            background-color: var(--dark-purple);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .page-title {
+        color: var(--dark-purple);
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+    .input-group-text {
+        background-color: var(--light-purple);
+        border: 2px solid var(--light-purple);
+        color: var(--primary-purple);
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h2 class="page-title"><i class="fas fa-calendar-alt me-2"></i>Schedule New Exam</h2>
+
+            <div class="card purple-card">
+                <div class="purple-card-header">
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Exam Details</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label asp-for="ExamName" class="form-label">Exam Name</label>
+                                <input asp-for="ExamName" class="form-control" placeholder="Enter exam title..." />
+                                <span asp-validation-for="ExamName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="CourseId" class="form-label">Course</label>
+                                <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select">
+                                    <option value="">-- Select Course --</option>
+                                </select>
+                                <span asp-validation-for="CourseId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="BatchId" class="form-label">Batch</label>
+                                <select asp-for="BatchId" asp-items="ViewBag.Batches" class="form-select">
+                                    <option value="">-- Select Batch --</option>
+                                </select>
+                                <span asp-validation-for="BatchId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="ExamDate" class="form-label">Exam Date</label>
+                                <input asp-for="ExamDate" class="form-control" type="date" />
+                                <span asp-validation-for="ExamDate" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="ExamTime" class="form-label">Exam Time</label>
+                                <input asp-for="ExamTime" class="form-control" placeholder="e.g., 10:00 AM" />
+                                <span asp-validation-for="ExamTime" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Duration" class="form-label">Duration (Mins)</label>
+                                <input asp-for="Duration" class="form-control" type="number" />
+                                <span asp-validation-for="Duration" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="TotalMarks" class="form-label">Total Marks</label>
+                                <input asp-for="TotalMarks" class="form-control" type="number" />
+                                <span asp-validation-for="TotalMarks" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="PassingMarks" class="form-label">Passing Marks</label>
+                                <input asp-for="PassingMarks" class="form-control" type="number" />
+                                <span asp-validation-for="PassingMarks" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 text-end">
+                            <a href="@Url.Action("Index")" class="btn btn-link text-decoration-none me-3" style="color: var(--primary-purple);">Cancel</a>
+                            <button type="submit" class="btn btn-purple shadow-sm">
+                                <i class="fas fa-save me-2"></i>Schedule Exam
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

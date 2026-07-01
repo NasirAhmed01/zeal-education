@@ -1,0 +1,236 @@
+﻿@model ZealEducationManager.Models.Candidate
+@{
+    ViewData["Title"] = "Candidate Details";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --soft-purple: #f8f5ff;
+        --border-purple: #e4dcf0;
+    }
+
+    body {
+        background: linear-gradient(145deg, #faf8ff 0%, #f2effa 100%);
+    }
+
+    /* Profile Card Container */
+    .profile-card {
+        border: none;
+        border-radius: 36px;
+        box-shadow: 0 30px 60px -15px rgba(74, 31, 140, 0.15);
+        background: #ffffff;
+        overflow: hidden;
+        margin-top: 2rem;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    /* Header Gradient Area */
+    .profile-header-gradient {
+        background: linear-gradient(145deg, #2f1952, #4a1f8c, #6f42c1);
+        padding: 40px;
+        color: white;
+        position: relative;
+    }
+
+    /* Glassmorphism Breadcrumb */
+    .breadcrumb-custom {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 8px 20px;
+        border-radius: 50px;
+        backdrop-filter: blur(8px);
+        display: inline-flex;
+        border: 1px solid rgba(255,255,255,0.2);
+        margin-bottom: 25px;
+    }
+
+        .breadcrumb-custom a {
+            color: #f0e8ff;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .breadcrumb-custom .active {
+            color: white;
+            font-weight: 600;
+        }
+
+    /* Avatar Circle */
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 4px solid rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: 700;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    /* Info Boxes */
+    .info-box {
+        padding: 20px;
+        border-radius: 20px;
+        background-color: white;
+        border: 1.5px solid #f0ebf7;
+        height: 100%;
+        transition: all 0.25s ease;
+    }
+
+        .info-box:hover {
+            border-color: var(--primary-purple);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(111, 66, 193, 0.1);
+        }
+
+    .info-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--primary-purple);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        color: #2d3748;
+        font-weight: 600;
+    }
+
+    /* Status Badge */
+    .status-badge-custom {
+        background: #e0f7ec;
+        color: #0a5b44;
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .btn-edit-purple {
+        background: var(--primary-purple);
+        color: white;
+        border-radius: 50px;
+        padding: 12px 30px;
+        font-weight: 600;
+        border: none;
+        transition: 0.3s;
+    }
+
+        .btn-edit-purple:hover {
+            background: var(--dark-purple);
+            color: white;
+            transform: scale(1.05);
+        }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="profile-card">
+        <div class="profile-header-gradient">
+            <div class="breadcrumb-custom">
+                <a href="@Url.Action("Index", "Home")">Dashboard</a>
+                <span class="mx-2 text-white-50">/</span>
+                <a href="@Url.Action("Index")">Candidates</a>
+                <span class="mx-2 text-white-50">/</span>
+                <span class="active">Details</span>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <div class="avatar-circle me-4">
+                    @(Model.FirstName?[0])@(Model.LastName?[0])
+                </div>
+                <div>
+                    <h1 class="mb-1 fw-bold">@Model.FullName</h1>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="opacity-75"><i class="fas fa-fingerprint me-1"></i> @Model.RegistrationNo</span>
+                        <span class="status-badge-custom">@Model.Status</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-body p-5">
+            <div class="row g-4">
+                <div class="col-12">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-info-circle text-primary me-2"></i> Core Information</h5>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-label">Email Address</span>
+                        <span class="info-value">@Model.Email</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-label">Phone Number</span>
+                        <span class="info-value">@Model.Phone</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-label">Gender</span>
+                        <span class="info-value">@Model.Gender</span>
+                    </div>
+                </div>
+
+                <div class="col-12 mt-5">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-graduation-cap text-primary me-2"></i> Academic Status</h5>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-label">Current Batch</span>
+                        <span class="info-value">@(Model.Batch?.BatchName ?? "Not Assigned")</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-label">Joining Date</span>
+                        <span class="info-value">@Model.DateOfJoining.ToString("MMMM dd, yyyy")</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <span class="info-label">Date of Birth</span>
+                        <span class="info-value">@(Model.DateOfBirth?.ToString("MMM dd, yyyy") ?? "N/A")</span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="info-box bg-light border-0">
+                        <span class="info-label">Residential Address</span>
+                        <span class="info-value">@Model.Address</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-light p-4 px-5 d-flex justify-content-between align-items-center">
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="fas fa-arrow-left me-2"></i> Back to List
+            </a>
+            <a href="@Url.Action("Edit", new { id = Model.CandidateId })" class="btn btn-edit-purple shadow">
+                <i class="fas fa-user-edit me-2"></i> Edit Candidate Profile
+            </a>
+        </div>
+    </div>
+</div>

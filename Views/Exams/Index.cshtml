@@ -1,0 +1,185 @@
+@model IEnumerable<ZealEducationManager.Models.Exam>
+@{
+    ViewData["Title"] = "Exams Management";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --soft-bg: #f8f9fa;
+    }
+
+    body {
+        background-color: #fcfaff;
+    }
+
+    .main-header-title {
+        color: var(--dark-purple);
+        font-weight: 800;
+        position: relative;
+        display: inline-block;
+    }
+
+    /* Card & Table Styling */
+    .purple-card-container {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(111, 66, 193, 0.1);
+        overflow: hidden;
+    }
+
+    .custom-thead {
+        background-color: var(--primary-purple);
+        color: white;
+    }
+
+        .custom-thead th {
+            padding: 15px;
+            font-weight: 600;
+            border: none;
+        }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(111, 66, 193, 0.04);
+        transition: 0.3s ease;
+    }
+
+    /* Status Badges */
+    .badge-scheduled {
+        background-color: var(--accent-purple);
+        color: white;
+    }
+
+    .badge-completed {
+        background-color: #2dce89;
+        color: white;
+    }
+
+    .badge-other {
+        background-color: #adb5bd;
+        color: white;
+    }
+
+    /* Action Buttons */
+    .btn-create-new {
+        background: linear-gradient(45deg, var(--dark-purple), var(--primary-purple));
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn-create-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(111, 66, 193, 0.3);
+            color: white;
+        }
+
+    .action-icon-btn {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        margin: 0 2px;
+        transition: 0.2s;
+    }
+
+        .action-icon-btn:hover {
+            transform: scale(1.1);
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-6">
+            <h2 class="main-header-title">
+                <i class="fas fa-layer-group me-2 text-primary"></i>Exam Directory
+            </h2>
+            <p class="text-muted">Overview of all examinations, marks entry, and results.</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="@Url.Action("Create")" class="btn btn-create-new">
+                <i class="fas fa-plus-circle me-1"></i> Schedule New Exam
+            </a>
+        </div>
+    </div>
+
+    <div class="card purple-card-container">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="custom-thead">
+                        <tr>
+                            <th class="ps-4">Exam Details</th>
+                            <th>Course & Batch</th>
+                            <th>Exam Date</th>
+                            <th class="text-center">Total Marks</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">@item.ExamName</div>
+                                    <small class="text-muted text-uppercase" style="font-size: 10px; letter-spacing: 1px;">ID: #@item.ExamId</small>
+                                </td>
+                                <td>
+                                    <div><i class="fas fa-book-reader me-2 text-muted small"></i>@(item.Course?.CourseName ?? "N/A")</div>
+                                    <div class="small text-primary fw-600">@(item.Batch?.BatchName ?? "N/A")</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">@item.ExamDate.ToString("dd MMM, yyyy")</div>
+                                    <small class="text-muted">@item.ExamDate.ToString("dddd")</small>
+                                </td>
+                                <td class="text-center fw-bold">
+                                    <span class="text-primary">@item.TotalMarks</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (item.Status == "Scheduled")
+                                    {
+                                        <span class="badge badge-scheduled rounded-pill px-3">Scheduled</span>
+                                    }
+                                    else if (item.Status == "Completed")
+                                    {
+                                        <span class="badge badge-completed rounded-pill px-3">Completed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-other rounded-pill px-3">@item.Status</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group shadow-sm" style="border-radius: 8px; overflow: hidden;">
+                                       
+                                        <a href="@Url.Action("EnterMarks", new { id = item.ExamId })" class="btn btn-light action-icon-btn text-success" title="Enter Marks">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="@Url.Action("ViewResults", new { id = item.ExamId })" class="btn btn-light action-icon-btn text-primary" title="View Results">
+                                            <i class="fas fa-poll"></i>
+                                        </a>
+                                        <a href="@Url.Action("Edit", new { id = item.ExamId })" class="btn btn-light action-icon-btn text-warning" title="Edit">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </a>
+                                        <a href="@Url.Action("Delete", new { id = item.ExamId })" class="btn btn-light action-icon-btn text-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

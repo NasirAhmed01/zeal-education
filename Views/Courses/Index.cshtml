@@ -1,0 +1,137 @@
+@model IEnumerable<ZealEducationManager.Models.Course>
+@{
+    ViewData["Title"] = "Course Catalog";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --soft-purple: #f6f2ff;
+        --border-purple: #e4dcf0;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #2f1952, #6f42c1);
+        padding: 30px;
+        border-radius: 24px;
+        color: white;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 20px rgba(111, 66, 193, 0.2);
+    }
+
+    .course-card-container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        overflow: hidden;
+        border: none;
+    }
+
+    .custom-table thead th {
+        background-color: var(--soft-purple);
+        color: var(--dark-purple);
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        padding: 18px;
+        border: none;
+    }
+
+    .course-code-pill {
+        background: var(--soft-purple);
+        color: var(--primary-purple);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .status-badge-active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-badge-inactive {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .btn-circle {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fas fa-book-open me-2"></i> Course Catalog</h2>
+            <p class="mb-0 opacity-75">Manage your curriculum and pricing structures.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-light btn-lg fw-bold rounded-pill px-4 shadow-sm text-primary">
+            <i class="fas fa-plus-circle me-1"></i> New Course
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="course-card-container">
+        <div class="table-responsive">
+            <table class="table custom-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Course Details</th>
+                        <th>Duration</th>
+                        <th>Fees</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="course-code-pill">@item.CourseCode</span></td>
+                            <td>
+                                <div class="fw-bold text-dark">@item.CourseName</div>
+                                <div class="text-muted small">ID: #@item.CourseId</div>
+                            </td>
+                            <td><span class="text-secondary"><i class="far fa-clock me-1"></i> @item.DurationMonths Months</span></td>
+                            <td class="fw-bold text-primary">$@item.CourseFees.ToString("N2")</td>
+                            <td>
+                                <span class="badge @(item.IsActive ? "status-badge-active" : "status-badge-inactive") rounded-pill px-3 py-2">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Details" asp-route-id="@item.CourseId" class="btn btn-light btn-circle text-primary shadow-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.CourseId" class="btn btn-light btn-circle text-warning shadow-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.CourseId" class="btn btn-light btn-circle text-danger shadow-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

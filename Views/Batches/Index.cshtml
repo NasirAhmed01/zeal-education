@@ -1,0 +1,380 @@
+﻿@model IEnumerable<ZealEducationManager.Models.Batch>
+
+@{
+    ViewData["Title"] = "Batches";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --primary-dark: #4a1f8c;
+        --deep-purple: #2d1760;
+        --soft-bg: #f5f3fb;
+        --border-light: #ebe6f7;
+        --text-dark: #2d2a32;
+        --shadow-soft: 0 10px 30px rgba(111, 66, 193, 0.08);
+        --shadow-hover: 0 20px 40px rgba(111, 66, 193, 0.15);
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #f8f7fc, #f2eff9);
+        margin: 0;
+    }
+
+    /* ================= HEADER ================= */
+
+    .page-title {
+        font-weight: 800;
+        font-size: 1.9rem;
+        color: var(--deep-purple);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        letter-spacing: -0.5px;
+    }
+
+    .page-title i {
+        background: #ffffff;
+        padding: 12px;
+        border-radius: 14px;
+        box-shadow: var(--shadow-soft);
+        color: var(--primary-purple);
+    }
+
+    .subtitle-text {
+        margin-left: 58px;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    /* Create Button */
+
+    .btn-create-purple {
+        background: linear-gradient(135deg, var(--primary-dark), var(--primary-purple));
+        border: none;
+        padding: 12px 28px;
+        border-radius: 50px;
+        font-weight: 600;
+        color: white;
+        transition: 0.3s ease;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .btn-create-purple:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+        background: linear-gradient(135deg, #3b1675, #5f36b3);
+        color: #fff;
+    }
+
+    /* ================= TABLE CARD ================= */
+
+    .table-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 22px;
+        backdrop-filter: blur(10px);
+        box-shadow: var(--shadow-soft);
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        transition: 0.3s ease;
+    }
+
+    .table-container:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    /* ================= TABLE ================= */
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .custom-table thead {
+        background: linear-gradient(135deg, var(--deep-purple), var(--primary-purple));
+    }
+
+    .custom-table th {
+        padding: 18px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: white;
+        font-weight: 600;
+        border: none;
+    }
+
+    .custom-table td {
+        padding: 18px;
+        font-size: 0.93rem;
+        color: var(--text-dark);
+        border-bottom: 1px solid var(--border-light);
+        vertical-align: middle;
+        transition: 0.2s ease;
+    }
+
+    .custom-table tbody tr {
+        transition: 0.25s ease;
+    }
+
+    .custom-table tbody tr:hover {
+        background: #faf8ff;
+        transform: scale(1.002);
+    }
+
+    /* ================= BADGES ================= */
+
+    .batch-code-pill {
+        background: #efeaff;
+        color: var(--primary-dark);
+        padding: 6px 14px;
+        border-radius: 40px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        font-family: monospace;
+        border: 1px solid #ddd6ff;
+    }
+
+    .status-active,
+    .status-upcoming,
+    .status-completed {
+        padding: 6px 16px;
+        border-radius: 40px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-active {
+        background: #e6f7ef;
+        color: #1a7f4b;
+    }
+
+    .status-upcoming {
+        background: #fff3e0;
+        color: #b56a00;
+    }
+
+    .status-completed {
+        background: #edf2f7;
+        color: #4a5568;
+    }
+
+    /* ================= PROGRESS ================= */
+
+    .progress {
+        background: #eee;
+        border-radius: 20px;
+    }
+
+    .progress-bar {
+        background: linear-gradient(90deg, var(--primary-purple), var(--primary-dark));
+        border-radius: 20px;
+        transition: width 0.4s ease;
+    }
+
+    /* ================= ACTION BUTTONS ================= */
+
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        transition: 0.25s ease;
+    }
+
+    .btn-view {
+        background: #f1efff;
+        color: var(--primary-purple);
+    }
+
+    .btn-view:hover {
+        background: var(--primary-purple);
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    .btn-edit {
+        background: #fff4e5;
+        color: #c76b00;
+    }
+
+    .btn-edit:hover {
+        background: #d97706;
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    .btn-del {
+        background: #ffe8ec;
+        color: #d11a4a;
+    }
+
+    .btn-del:hover {
+        background: #e11d48;
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    /* ================= RESPONSIVE ================= */
+
+    @@media (max-width: 992px) {
+        .custom-table {
+            min-width: 900px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-title {
+            font-size: 1.6rem;
+        }
+
+        .btn-create-purple {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .subtitle-text {
+            margin-left: 0;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <div class="row align-items-center mb-4">
+        <div class="col-md-6">
+            <h2 class="page-title">
+                <i class="fas fa-layer-group"></i>
+                Batch Management
+            </h2>
+            <p class="subtitle-text">
+                Manage and monitor all your educational batches in one place.
+            </p>
+        </div>
+
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <a href="@Url.Action("Create")" class="btn btn-create-purple">
+                <i class="fas fa-plus-circle me-1"></i> Launch New Batch
+            </a>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table custom-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Batch Name</th>
+                        <th>Course</th>
+                        <th>Faculty</th>
+                        <th>Start Date</th>
+                        <th>Status</th>
+                        <th>Strength</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="batch-code-pill">
+                                        @item.BatchCode
+                                    </span>
+                                </td>
+
+                                <td class="fw-bold">
+                                    @item.BatchName
+                                </td>
+
+                                <td>
+                                    <i class="fas fa-book-reader me-2 opacity-50"></i>
+                                    @(item.Course?.CourseName ?? "N/A")
+                                </td>
+
+                                <td>
+                                    <i class="fas fa-chalkboard-teacher me-2 opacity-50"></i>
+                                    @(item.Faculty?.FullName ?? "N/A")
+                                </td>
+
+                                <td>
+                                    @item.StartDate.ToString("MMM dd, yyyy")
+                                </td>
+
+                                <td>
+                                    @if (item.Status == "Active")
+                                    {
+                                        <span class="status-active">Active</span>
+                                    }
+                                    else if (item.Status == "Upcoming")
+                                    {
+                                        <span class="status-upcoming">Upcoming</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-completed">@item.Status</span>
+                                    }
+                                </td>
+
+                                <td style="min-width:160px;">
+                                    <div class="d-flex align-items-center">
+                                        <span class="me-2 fw-bold small">
+                                            @item.CurrentStrength/@item.MaxStudents
+                                        </span>
+                                        <div class="progress w-100" style="height:6px;">
+                                            <div class="progress-bar"
+                                                 style="width:@((item.CurrentStrength * 100) / (item.MaxStudents > 0 ? item.MaxStudents : 1))%;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+                                    <a href="@Url.Action("Details", new { id = item.BatchId })"
+                                       class="btn-action btn-view"
+                                       title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+
+                                    <a href="@Url.Action("Edit", new { id = item.BatchId })"
+                                       class="btn-action btn-edit"
+                                       title="Edit">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+
+                                    <a href="@Url.Action("Delete", new { id = item.BatchId })"
+                                       class="btn-action btn-del"
+                                       title="Delete">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                No batches available.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>

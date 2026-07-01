@@ -1,0 +1,180 @@
+﻿@model List<ZealEducationManager.Models.Batch>
+
+@{
+    ViewData["Title"] = "My Batches";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+    }
+
+    body {
+        background-color: #fcfaff;
+    }
+
+    .main-header-title {
+        color: var(--dark-purple);
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Card & Table Styling */
+    .purple-card-container {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(111, 66, 193, 0.1);
+        overflow: hidden;
+    }
+
+    .custom-thead {
+        background-color: var(--primary-purple);
+        color: white;
+    }
+
+        .custom-thead th {
+            padding: 15px;
+            font-weight: 500;
+            border: none;
+        }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(111, 66, 193, 0.04);
+        transition: 0.3s ease;
+    }
+
+    /* Status Badges */
+    .badge-active {
+        background-color: #2dce89;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 50px;
+    }
+
+    .badge-inactive {
+        background-color: #adb5bd;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 50px;
+    }
+
+    /* Action Buttons Customization */
+    .action-btn {
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: 0.2s;
+        margin: 0 2px;
+    }
+
+    .btn-view {
+        background-color: var(--light-purple);
+        color: var(--dark-purple);
+        border: 1px solid var(--primary-purple);
+    }
+
+        .btn-view:hover {
+            background-color: var(--primary-purple);
+            color: white;
+        }
+
+    .btn-mark {
+        background-color: var(--primary-purple);
+        color: white;
+        border: none;
+    }
+
+        .btn-mark:hover {
+            background-color: var(--dark-purple);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+    .btn-history {
+        background-color: #00bcd4;
+        color: white;
+        border: none;
+    }
+
+    .btn-exams {
+        background-color: #ff9800;
+        color: white;
+        border: none;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row mb-3">
+        <div class="col-12 text-center text-md-start">
+            <h2 class="main-header-title">
+                <i class="fas fa-th-large me-2 text-primary"></i>My Assigned Batches
+            </h2>
+            <p class="text-muted">Manage your students, attendance, and exam schedules below.</p>
+        </div>
+    </div>
+
+    <div class="card purple-card-container">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="custom-thead">
+                        <tr>
+                            <th class="ps-4">Batch Name</th>
+                            <th>Code</th>
+                            <th>Course</th>
+                            <th class="text-center">Strength</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end pe-4">Quick Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var batch in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">@batch.BatchName</div>
+                                </td>
+                                <td><code class="text-primary fw-bold">@batch.BatchCode</code></td>
+                                <td>
+                                    <span class="text-muted"><i class="fas fa-book-open me-1 small"></i>@batch.Course?.CourseName</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="badge bg-light text-dark border"><i class="fas fa-users me-1"></i>@batch.CurrentStrength</div>
+                                </td>
+                                <td class="text-center">
+                                    @if (batch.Status == "Active")
+                                    {
+                                        <span class="badge-active"><i class="fas fa-check-circle me-1"></i>Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-inactive">@batch.Status</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <a class="btn action-btn btn-view" href="@Url.Action("Students", "Faculty", new { batchId = batch.BatchId })" title="View Students">
+                                            <i class="fas fa-user-graduate"></i>
+                                        </a>
+                                        <a class="btn action-btn btn-mark" href="@Url.Action("Attendance", "Faculty", new { batchId = batch.BatchId })" title="Mark Attendance">
+                                            <i class="fas fa-calendar-plus"></i> Mark
+                                        </a>
+                                        <a class="btn action-btn btn-history" href="@Url.Action("AttendanceHistory", "Faculty", new { batchId = batch.BatchId })" title="History">
+                                            <i class="fas fa-history"></i>
+                                        </a>
+                                        <a class="btn action-btn btn-exams" href="@Url.Action("Exams", "Faculty", new { batchId = batch.BatchId })" title="Manage Exams">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

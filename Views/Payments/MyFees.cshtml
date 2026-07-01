@@ -1,0 +1,566 @@
+﻿@model ZealEducationManager.Models.Candidate
+@{
+    ViewData["Title"] = "My Wallet";
+    var courseFee = Model.Batch?.Course?.CourseFees ?? 0;
+    var paid = Model.FeePayments?.Sum(f => f.AmountPaid) ?? 0;
+    var balance = courseFee - paid;
+}
+
+<style>
+    :root {
+        --deep-purple: #3e1a6b;
+        --bright-purple: #6f42c1;
+        --neon-purple: #8c52ff;
+        --soft-purple-bg: #f5f0ff;
+        --glass-white: rgba(255, 255, 255, 0.95);
+        --neon-glow: rgba(140, 82, 255, 0.4);
+        --success-green: #0fba7a;
+        --danger-red: #ff4d6d;
+    }
+
+    body {
+        background: linear-gradient(145deg, #f9f8ff 0%, #f1edfc 100%);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        padding: 30px;
+        margin: 0;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    /* ===== WALLET CARD - PREMIUM NEON GRADIENT ===== */
+    .wallet-card {
+        background: linear-gradient(145deg, #321a4a, #4a1f7a, #6f42c1);
+        border: none;
+        border-radius: 32px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px -8px rgba(111, 66, 193, 0.35);
+        padding: 28px 32px;
+        transition: transform 0.3s ease, box-shadow 0.4s ease;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+        .wallet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 55px -10px rgba(140, 82, 255, 0.45);
+        }
+
+        .wallet-card::before {
+            content: "";
+            position: absolute;
+            top: -80px;
+            right: -60px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .wallet-card::after {
+            content: "";
+            position: absolute;
+            bottom: -80px;
+            left: -60px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(140,82,255,0.25) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .wallet-card > * {
+            position: relative;
+            z-index: 2;
+        }
+
+    .balance-amount {
+        font-size: 3.2rem;
+        font-weight: 800;
+        letter-spacing: -2px;
+        color: white;
+        text-shadow: 0 0 20px rgba(255,255,255,0.3);
+        line-height: 1;
+        margin-top: 8px;
+    }
+
+    .wallet-label {
+        color: rgba(255,255,255,0.8);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .wallet-chip {
+        background: rgba(255,255,255,0.15);
+        padding: 6px 16px;
+        border-radius: 40px;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(4px);
+    }
+
+    /* ===== GLASS CARDS - MODERN FROSTED ===== */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(216, 210, 240, 0.6);
+        border-radius: 28px;
+        padding: 24px 28px;
+        box-shadow: 0 15px 35px -10px rgba(74, 31, 140, 0.08);
+        transition: all 0.25s ease;
+        height: fit-content;
+    }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: rgba(140, 82, 255, 0.3);
+            box-shadow: 0 20px 40px -8px rgba(111, 66, 193, 0.15);
+        }
+
+    .section-title {
+        color: var(--deep-purple);
+        font-weight: 750;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        letter-spacing: -0.02em;
+        border-bottom: 2px solid #f0ebf7;
+        padding-bottom: 16px;
+    }
+
+        .section-title i {
+            color: var(--bright-purple);
+            font-size: 1.3rem;
+        }
+
+    /* ===== FINE ITEMS - ELEVATED ===== */
+    .fine-item {
+        border-left: 6px solid #ff4d6d;
+        background: white;
+        border-radius: 18px;
+        padding: 18px 22px;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid rgba(255,77,109,0.1);
+        border-left-width: 6px;
+    }
+
+        .fine-item:hover {
+            transform: translateX(8px) scale(1.01);
+            box-shadow: 0 12px 22px -8px rgba(255,77,109,0.25);
+            border-color: rgba(255,77,109,0.2);
+            border-left-width: 6px;
+        }
+
+    .fine-amount {
+        font-weight: 800;
+        color: #ff3b5c;
+        font-size: 1.2rem;
+    }
+
+    .fine-date {
+        color: #6b7280;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* ===== CUSTOM TABLE - PREMIUM ===== */
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+        margin-bottom: 0;
+    }
+
+        .custom-table thead th {
+            background: linear-gradient(145deg, #f3edff, #ede6ff);
+            color: var(--deep-purple);
+            border: none;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            padding: 16px 20px;
+            font-weight: 700;
+            border-radius: 14px 14px 8px 8px;
+            box-shadow: inset 0 -1px 0 rgba(111,66,193,0.1);
+        }
+
+        .custom-table td {
+            padding: 16px 20px;
+            vertical-align: middle;
+            background-color: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            color: #1f2937;
+            font-weight: 450;
+        }
+
+        .custom-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .custom-table tbody tr:hover td {
+                background: #fcfaff;
+                box-shadow: 0 8px 18px -6px rgba(111,66,193,0.12);
+                transform: scale(1.01);
+            }
+
+    /* ===== BADGES & TAGS ===== */
+    .payment-badge {
+        background: linear-gradient(145deg, #e9e0ff, #dfd4ff);
+        color: var(--deep-purple);
+        font-weight: 700;
+        padding: 6px 18px;
+        border-radius: 40px;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgba(111,66,193,0.15);
+        box-shadow: 0 2px 5px rgba(111,66,193,0.05);
+    }
+
+        .payment-badge.paid {
+            background: linear-gradient(145deg, #e0f7ec, #d1f0e2);
+            color: #0e6b4b;
+        }
+
+        .payment-badge.pending {
+            background: linear-gradient(145deg, #fff2d9, #ffe9cc);
+            color: #b45b1c;
+        }
+
+    /* ===== BUTTONS ===== */
+    .btn-pay-main {
+        background: white;
+        color: var(--bright-purple);
+        border: 1.5px solid #e4daf2;
+        font-weight: 700;
+        border-radius: 40px;
+        padding: 12px 28px;
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        letter-spacing: 0.3px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+
+        .btn-pay-main:hover {
+            background: var(--bright-purple);
+            color: white;
+            border-color: var(--bright-purple);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 14px 22px -8px rgba(111,66,193,0.4);
+        }
+
+        .btn-pay-main i {
+            font-size: 1rem;
+        }
+
+    /* ===== ICON BOX ===== */
+    .icon-box {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(145deg, #f1ebff, #e8e0ff);
+        color: var(--bright-purple);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 16px;
+        font-size: 1.3rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 12px rgba(111,66,193,0.08);
+    }
+
+    .glass-card:hover .icon-box {
+        background: var(--bright-purple);
+        color: white;
+        transform: rotate(5deg) scale(1.05);
+    }
+
+    /* ===== LAYOUT GRIDS ===== */
+    .wallet-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 0.6fr;
+        gap: 28px;
+        margin-bottom: 32px;
+    }
+
+    @@media (max-width: 992px) {
+        .wallet-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .balance-amount {
+            font-size: 2.8rem;
+        }
+    }
+
+    /* ===== CURRENCY STYLING ===== */
+    .currency-symbol {
+        font-size: 1.6rem;
+        font-weight: 500;
+        color: rgba(255,255,255,0.9);
+        margin-right: 4px;
+    }
+
+    /* ===== TRANSACTION ITEMS ===== */
+    .transaction-item {
+        display: flex;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid #f0ebf5;
+    }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+    .transaction-details {
+        flex: 1;
+    }
+
+    .transaction-title {
+        font-weight: 650;
+        color: #1e1e2a;
+        margin-bottom: 4px;
+    }
+
+    .transaction-date {
+        font-size: 0.75rem;
+        color: #7a7e8c;
+    }
+
+    .transaction-amount {
+        font-weight: 750;
+        font-size: 1.1rem;
+        color: #1e1e2a;
+    }
+
+        .transaction-amount.positive {
+            color: #0fba7a;
+        }
+
+        .transaction-amount.negative {
+            color: #ff4d6d;
+        }
+
+    /* ===== RESPONSIVE FIXES ===== */
+    @@media (max-width: 768px) {
+        body {
+            padding: 20px;
+        }
+
+        .wallet-card {
+            padding: 24px;
+        }
+
+        .balance-amount {
+            font-size: 2.4rem;
+        }
+
+        .glass-card {
+            padding: 20px;
+        }
+
+        .fine-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .balance-amount {
+            font-size: 2rem;
+        }
+
+        .wallet-chip {
+            font-size: 0.7rem;
+        }
+
+        .section-title {
+            font-size: 1rem;
+        }
+    }
+
+    /* ===== NEON ACCENTS ===== */
+    .neon-text {
+        color: white;
+        text-shadow: 0 0 10px var(--neon-glow), 0 0 20px rgba(140,82,255,0.3);
+    }
+
+    /* ===== SCROLLBAR STYLING ===== */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f0ecf5;
+        border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #b09fcc;
+        border-radius: 20px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8f7ab3;
+        }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        padding: 40px;
+        text-align: center;
+        color: #8a7da0;
+        font-weight: 500;
+        background: rgba(255,255,255,0.5);
+        border-radius: 20px;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card wallet-card p-4 mb-4 text-white">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-uppercase opacity-75 mb-1 small fw-bold">Current Course</h6>
+                        <p class="fw-medium">@(Model.Batch?.Course?.CourseName ?? "No Course Assigned")</p>
+                    </div>
+                    <i class="fas fa-wallet fa-2x opacity-50"></i>
+                </div>
+
+                <div class="mt-4">
+                    <h1 class="balance-amount fw-bold mb-0">$@balance.ToString("N2")</h1>
+                    <p class="opacity-75 small italic">Outstanding Balance Due</p>
+                </div>
+
+                @if (balance > 0)
+                {
+                    <form asp-action="CreateCheckoutSession" method="POST">
+                        <input type="hidden" name="amount" value="@balance" />
+                        <input type="hidden" name="type" value="Tuition" />
+                        <button type="submit" class="btn btn-pay-main w-100 py-3 mt-3 shadow">
+                            <i class="fab fa-stripe me-2 fs-5"></i> Pay Full Fees
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="mt-4 p-3 rounded-3 text-center" style="background: rgba(255,255,255,0.2); border: 1px dashed white;">
+                        <span class="fw-bold">No Pending Dues. Well done! 🌟</span>
+                    </div>
+                }
+            </div>
+
+            <div class="mt-4">
+                <div class="section-title mb-3">
+                    <div class="icon-box"><i class="fas fa-receipt"></i></div>
+                    Pending Fines
+                </div>
+
+                @if (!Model.Fines.Any(f => !f.IsPaid))
+                {
+                    <div class="text-center py-4 glass-card">
+                        <img src="https://cdn-icons-png.flaticon.com/512/4436/4436481.png" width="50" class="opacity-25 mb-2" />
+                        <p class="text-muted small">No pending fines found.</p>
+                    </div>
+                }
+
+                @foreach (var fine in Model.Fines.Where(f => !f.IsPaid))
+                {
+                    <div class="card mb-2 border-0 shadow-sm fine-item rounded-4">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="d-block fw-bold text-dark">$@fine.FineAmount.ToString("N2")</span>
+                                <small class="text-muted">@fine.Reason</small>
+                            </div>
+                            <form asp-action="CreateCheckoutSession" method="POST">
+                                <input type="hidden" name="amount" value="@fine.FineAmount" />
+                                <input type="hidden" name="type" value="Fine" />
+                                <input type="hidden" name="fineId" value="@fine.FineId" />
+                                <button type="submit" class="btn btn-sm btn-outline-purple rounded-pill px-3 fw-bold"
+                                        style="border-color: var(--bright-purple); color: var(--bright-purple);">
+                                    Pay Now
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card glass-card border-0 p-4 h-100">
+                <div class="section-title mb-4">
+                    <div class="icon-box"><i class="fas fa-history"></i></div>
+                    Payment History
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">Date</th>
+                                <th>Method</th>
+                                <th class="text-end pe-3">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pay in (Model.FeePayments ?? new List<FeePayment>()).OrderByDescending(x => x.PaymentDate))
+                            {
+                                <tr>
+                                    <td class="ps-3 fw-medium">@pay.PaymentDate.ToString("dd MMM, yyyy")</td>
+                                    <td>
+                                        <span class="payment-badge small text-uppercase">
+                                            @pay.PaymentMode
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-success text-end pe-3">
+                                        +$@pay.AmountPaid.ToString("N2")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (!(Model.FeePayments?.Any() ?? false))
+                {
+                    <div class="text-center py-5">
+                        <p class="text-muted">No transactions found yet.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

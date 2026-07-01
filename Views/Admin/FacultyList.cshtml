@@ -1,0 +1,580 @@
+﻿@model IEnumerable<ZealEducationManager.Models.Faculty>
+
+@{
+    ViewData["Title"] = "Faculty List";
+}
+
+<style>
+    :root {
+        --primary-color: #6c63ff;
+        --primary-dark: #584ee6;
+        --secondary-color: #7c3aed;
+        --secondary-dark: #6d28d9;
+        --light-bg: #f8f9ff;
+        --text-color: #333;
+        --text-light: #6c757d;
+        --danger-color: #ff4757;
+        --success-color: #2ed573;
+        --border-radius: 12px;
+        --box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        --transition: all 0.3s ease;
+        --font-primary: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        --font-code: 'Courier New', Courier, monospace;
+    }
+
+    body {
+        font-family: var(--font-primary);
+        background-color: var(--light-bg);
+        color: var(--text-color);
+    }
+
+    /* Page Container */
+    .faculty-wrapper {
+        background-color: var(--light-bg);
+        padding: 2rem;
+        border-radius: 20px;
+        margin: 1.5rem;
+        box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+    }
+
+    /* Header Styling */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .page-title {
+        font-weight: 800;
+        color: var(--text-color);
+        letter-spacing: -0.5px;
+        margin-bottom: 0;
+        font-size: 1.75rem;
+        position: relative;
+        display: inline-block;
+    }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+        }
+
+    /* Search & Action Bar */
+    .search-box {
+        position: relative;
+        min-width: 320px;
+    }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            z-index: 10;
+            font-size: 0.95rem;
+        }
+
+        .search-box input {
+            border-radius: 12px;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #f0f0f0;
+            background: white;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+            .search-box input:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 0.25rem rgba(108, 99, 255, 0.1);
+                outline: none;
+                background: white;
+            }
+
+            .search-box input::placeholder {
+                color: #b0b0b0;
+                font-weight: 300;
+            }
+
+    /* Export Button */
+    .btn-export {
+        background: white;
+        border: 2px solid #f0f0f0;
+        color: var(--text-light);
+        padding: 10px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-export:hover {
+            background: var(--light-bg);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+
+    /* Modern Table Card */
+    .table-container {
+        background: #ffffff;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        overflow: hidden;
+        border: 1px solid rgba(0,0,0,0.03);
+        transition: var(--transition);
+    }
+
+        .table-container:hover {
+            box-shadow: 0 15px 40px rgba(108, 99, 255, 0.12);
+        }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+        .table thead {
+            background: linear-gradient(0deg, #fcfcfd, #ffffff);
+        }
+
+            .table thead th {
+                padding: 1.25rem 1rem;
+                font-size: 0.8rem;
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+                font-weight: 700;
+                color: var(--text-light);
+                border-bottom: 2px solid #f0f3f8;
+                white-space: nowrap;
+            }
+
+        .table tbody tr {
+            transition: var(--transition);
+            border-bottom: 1px solid #f4f5f7;
+            cursor: default;
+        }
+
+            .table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .table tbody tr:hover {
+                background-color: rgba(108, 99, 255, 0.02);
+                transform: scale(1.001);
+                box-shadow: 0 2px 8px rgba(108, 99, 255, 0.05);
+            }
+
+        .table td {
+            padding: 1.25rem 1rem;
+            vertical-align: middle;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+    /* Custom UI Elements */
+    .faculty-code {
+        font-family: var(--font-code);
+        background: linear-gradient(135deg, #f0f1ff, #e8eaff);
+        color: var(--primary-dark);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        display: inline-block;
+        letter-spacing: 0.5px;
+        border: 1px solid rgba(108, 99, 255, 0.1);
+    }
+
+    .faculty-name {
+        font-weight: 700;
+        color: var(--text-color);
+        margin-bottom: 4px;
+        font-size: 1rem;
+    }
+
+    .faculty-id {
+        font-size: 0.75rem;
+        color: var(--text-light);
+        display: block;
+        margin-top: 2px;
+    }
+
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .contact-info span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        .contact-info i {
+            width: 16px;
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        .contact-info small {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+    .batch-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 0.85rem;
+        box-shadow: 0 6px 12px rgba(108, 99, 255, 0.2);
+        transition: var(--transition);
+        border: 2px solid white;
+    }
+
+    .table tbody tr:hover .batch-count {
+        transform: scale(1.1);
+        box-shadow: 0 8px 16px rgba(108, 99, 255, 0.3);
+    }
+
+    .btn-assign {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: var(--transition);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+        .btn-assign:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.4);
+            color: white;
+            filter: brightness(1.1);
+        }
+
+        .btn-assign i {
+            font-size: 0.8rem;
+        }
+
+    /* Empty State Styling */
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+        color: var(--text-light);
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #e0e0e0;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h4 {
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-light);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+    /* Table Footer */
+    .table-footer {
+        padding: 1rem 1.5rem;
+        background: #fcfcfd;
+        border-top: 1px solid #f0f3f8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .pagination-info {
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 5px;
+    }
+
+    .page-link {
+        border: 2px solid #f0f0f0;
+        border-radius: 8px;
+        padding: 6px 12px;
+        color: var(--text-color);
+        transition: var(--transition);
+    }
+
+        .page-link:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+    /* Responsive */
+    @@media (max-width: 992px) {
+        .faculty-wrapper {
+            padding: 1.5rem;
+            margin: 1rem;
+        }
+
+        .table thead {
+            display: none;
+        }
+
+        .table tbody tr {
+            display: block;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: var(--border-radius);
+            border: 1px solid #f0f0f0;
+        }
+
+        .table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f4f5f7;
+        }
+
+            .table td:last-child {
+                border-bottom: none;
+            }
+
+            .table td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: var(--text-light);
+                font-size: 0.85rem;
+                text-transform: uppercase;
+            }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-box {
+            min-width: 100%;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+        }
+
+        .btn-assign {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-footer {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .faculty-wrapper {
+            padding: 1rem;
+            margin: 0.5rem;
+        }
+
+        .card-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    /* Animation */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .faculty-wrapper {
+        animation: fadeIn 0.5s ease;
+    }
+
+    /* Custom Scrollbar */
+    .table-responsive::-webkit-scrollbar {
+        height: 8px;
+        width: 8px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 10px;
+    }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary-dark));
+        }
+
+    /* Print Styles */
+    @@media print {
+        .faculty-wrapper {
+            background: white;
+            box-shadow: none;
+            margin: 0;
+            padding: 1rem;
+        }
+
+        .btn-assign,
+        .btn-export,
+        .search-box {
+            display: none !important;
+        }
+
+        .table-container {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+    }
+</style>
+<div class="faculty-wrapper">
+    <div class="page-header">
+        <div>
+            <h2 class="page-title"><i class="fas fa-chalkboard-teacher me-2 text-primary"></i>Faculty Management</h2> <br /><br />
+            <p class="text-muted small mb-0">View and manage all faculty members and their batch assignments.</p>
+        </div>
+
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="facultySearch" placeholder="Search by name, email or code...">
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table" id="facultyTable">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Faculty Details</th>
+                        <th>Contact info</th>
+                        <th class="text-center">Active Batches</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var faculty in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="faculty-code">@faculty.FacultyCode</span>
+                                </td>
+                                <td>
+                                    <p class="faculty-name">@faculty.FullName</p>
+                                    <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">ID: #@faculty.FacultyId</small>
+                                </td>
+                                <td>
+                                    <div class="contact-info">
+                                        <span><i class="far fa-envelope me-2 text-primary small"></i>@faculty.Email</span>
+                                        <small class="text-muted"><i class="fas fa-phone-alt me-2 small"></i>@faculty.Phone</small>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="batch-count">@faculty.Batches?.Count</div>
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn-assign"
+                                       asp-action="AssignBatch"
+                                       asp-route-id="@faculty.FacultyId">
+                                        <i class="fas fa-plus-circle"></i> Assign Batch
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fas fa-user-slash fa-3x mb-3 opacity-25"></i>
+                                    <p class="fw-bold">No faculty members found.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Real-time Search Filter
+        document.getElementById('facultySearch').addEventListener('keyup', function () {
+            let filter = this.value.toLowerCase();
+            let rows = document.querySelectorAll("#facultyTable tbody tr");
+
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                if (text.includes(filter)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+    </script>
+}

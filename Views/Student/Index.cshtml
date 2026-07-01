@@ -1,0 +1,197 @@
+﻿@model ZealEducationManager.Models.Candidate
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<div class="container py-4">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold text-purple-dark">Hello, @Model.FirstName! 👋</h2>
+            <p class="text-muted">Welcome back to your learning portal. Here's your progress.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <span class="badge bg-soft-purple text-purple p-2 px-3 border border-purple-light">
+                <i class="fas fa-id-badge me-1"></i> Reg No: @Model.RegistrationNo
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm grad-purple text-white stat-card">
+                <div class="card-body">
+                    <h6 class="text-uppercase small opacity-80">Attendance Rate</h6>
+                    <h2 class="mb-0 fw-bold">@ViewBag.AttendancePercentage%</h2>
+                    <div class="progress mt-2 bg-white-transparent" style="height: 5px;">
+                        <div class="progress-bar bg-white" style="width: @ViewBag.AttendancePercentage%"></div>
+                    </div>
+                    <small class="mt-2 d-block opacity-75">Keep it above 75%!</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm grad-indigo text-white stat-card">
+                <div class="card-body">
+                    <h6 class="text-uppercase small opacity-80">Current Batch</h6>
+                    <h2 class="mb-0 fw-bold">@(Model.Batch?.BatchName ?? "Not Assigned")</h2>
+                    <small class="opacity-75">@Model.Batch?.Course?.CourseName</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm grad-magenta text-white stat-card">
+                <div class="card-body">
+                    <h6 class="text-uppercase small opacity-80">Upcoming Exams</h6>
+                    <h2 class="mb-0 fw-bold">@ViewBag.UpcomingExamsCount</h2>
+                    <small class="opacity-75">Stay prepared for success!</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold text-purple-dark">
+                        <i class="fas fa-graduation-cap me-2"></i>My Academic Details
+                    </h5>
+                </div>
+                <div class="card-body pt-0">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span class="text-muted">Course</span>
+                            <span class="fw-semibold text-purple-dark">@Model.Batch?.Course?.CourseName</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span class="text-muted">Faculty In-Charge</span>
+                            <span class="fw-semibold text-purple-dark">@Model.Batch?.Faculty?.FirstName @Model.Batch?.Faculty?.LastName</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span class="text-muted">Batch Status</span>
+                            <span class="badge bg-soft-purple text-purple">@Model.Batch?.Status</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0 fw-bold text-purple-dark">
+                        <i class="fas fa-rocket me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <a asp-action="AttendanceHistory" class="btn btn-action-purple text-start p-3 shadow-sm">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-box me-3"><i class="fas fa-calendar-check"></i></div>
+                                <div>
+                                    <div class="fw-bold">Attendance Records</div>
+                                    <small class="opacity-75">View daily presence history</small>
+                                </div>
+                            </div>
+                        </a>
+                        <a asp-action="Exams" class="btn btn-action-purple text-start p-3 shadow-sm">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-box me-3"><i class="fas fa-book-open"></i></div>
+                                <div>
+                                    <div class="fw-bold">Exams & Results</div>
+                                    <small class="opacity-75">Schedules and performance</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --purple-main: #6f42c1;
+        --purple-dark: #4b227e;
+        --purple-light: #e9d8fd;
+        --purple-soft: #f3ebff;
+    }
+
+    .text-purple-dark {
+        color: var(--purple-dark);
+    }
+
+    .text-purple {
+        color: var(--purple-main);
+    }
+
+    .bg-soft-purple {
+        background-color: var(--purple-soft);
+    }
+
+    .border-purple-light {
+        border-color: var(--purple-light) !important;
+    }
+
+    /* Gradients for Stats Cards */
+    .grad-purple {
+        background: linear-gradient(45deg, #6f42c1, #a389d4);
+    }
+
+    .grad-indigo {
+        background: linear-gradient(45deg, #4e54c8, #8f94fb);
+    }
+
+    .grad-magenta {
+        background: linear-gradient(45deg, #d4418e, #a34293);
+    }
+
+    .bg-white-transparent {
+        background-color: rgba(255,255,255,0.2);
+    }
+
+    .opacity-80 {
+        opacity: 0.8;
+    }
+
+    .stat-card {
+        transition: transform 0.3s ease;
+        border-radius: 15px;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+    /* Custom Buttons */
+    .btn-action-purple {
+        background-color: white;
+        border: 1px solid var(--purple-light);
+        color: var(--purple-dark);
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-action-purple:hover {
+            background-color: var(--purple-main);
+            color: white;
+            transform: translateX(5px);
+        }
+
+    .icon-box {
+        width: 40px;
+        height: 40px;
+        background-color: var(--purple-soft);
+        color: var(--purple-main);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+    }
+
+    .btn-action-purple:hover .icon-box {
+        background-color: rgba(255,255,255,0.2);
+        color: white;
+    }
+</style>

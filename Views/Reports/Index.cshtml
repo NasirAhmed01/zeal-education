@@ -1,0 +1,204 @@
+﻿@model dynamic
+@{
+    ViewData["Title"] = "Zeal Master Report";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #2f1952;
+        --soft-bg: #f8f9fa;
+    }
+
+    body {
+        background-color: #fcfaff;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(145deg, #2f1952, #6f42c1);
+        padding: 40px;
+        border-radius: 24px;
+        color: white;
+        margin-bottom: 30px;
+        box-shadow: 0 15px 30px rgba(47, 25, 82, 0.2);
+    }
+
+    .stat-box {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        position: relative;
+        overflow: hidden;
+        border-bottom: 5px solid transparent;
+        transition: transform 0.3s ease;
+    }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-box i {
+            position: absolute;
+            right: 15px;
+            bottom: 15px;
+            font-size: 2.5rem;
+            opacity: 0.1;
+        }
+
+    .report-link {
+        transition: all 0.3s ease;
+        border-radius: 12px !important;
+        margin-bottom: 8px;
+        border: none !important;
+        background: white !important;
+        color: #4a4a5e !important;
+    }
+
+        .report-link:hover {
+            background-color: #f3f0ff !important;
+            transform: translateX(8px);
+            color: var(--primary-purple) !important;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="dashboard-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="fw-bold mb-1"><i class="fas fa-rocket me-2"></i>Zeal Academic Hub</h1>
+            <p class="opacity-75 mb-0">Unified analytics and institutional performance</p>
+        </div>
+        <button onclick="window.print()" class="btn btn-light rounded-pill px-4 fw-bold">
+            <i class="fas fa-file-export me-2 text-primary"></i> Export Report
+        </button>
+    </div>
+
+    <div class="row g-4 mb-5 px-2">
+        <div class="col-md-3">
+            <div class="stat-box" style="border-color: var(--primary-purple);">
+                <small class="text-muted fw-bold">TOTAL ENROLLMENT</small>
+                <h2 class="fw-bold mt-2">@(ViewBag.TotalStudents ?? 0)</h2>
+                <i class="fas fa-users text-primary"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box" style="border-color: #28a745;">
+                <small class="text-muted fw-bold">GROSS REVENUE</small>
+                <h2 class="fw-bold mt-2 text-success">$@((ViewBag.Revenue ?? 0).ToString("N0"))</h2>
+                <i class="fas fa-hand-holding-usd"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box" style="border-color: #ffc107;">
+                <small class="text-muted fw-bold">AVG. PASS RATE</small>
+                <h2 class="fw-bold mt-2 text-warning">@(Math.Round(Convert.ToDouble(ViewBag.PassRate ?? 0), 1))%</h2>
+                <i class="fas fa-award"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box" style="border-color: #dc3545;">
+                <small class="text-muted fw-bold">OUTSTANDING FEES</small>
+                <h2 class="fw-bold mt-2 text-danger">$@((ViewBag.Outstanding ?? 0).ToString("N0"))</h2>
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-4">Academic Success Trends</h5>
+                <div style="height: 350px;">
+                    <canvas id="academicChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-4" style="color: var(--dark-purple);">
+                    <i class="fas fa-chart-pie me-2 text-primary"></i>Detailed Analytics
+                </h5>
+
+                <div class="list-group list-group-flush">
+
+                    <a asp-controller="Reports" asp-action="StudentsByStatus"
+                       class="list-group-item list-group-item-action py-3 report-link shadow-sm mb-2 border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-light p-2 me-3">
+                                <i class="fas fa-user-graduate text-primary"></i>
+                            </div>
+                            <span class="fw-semibold">Enrollment Status</span>
+                        </div>
+                    </a>
+
+                    <a asp-controller="Reports" asp-action="FinancialSummary"
+                       class="list-group-item list-group-item-action py-3 report-link shadow-sm mb-2 border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-light p-2 me-3">
+                                <i class="fas fa-file-invoice-dollar text-success"></i>
+                            </div>
+                            <span class="fw-semibold">Financial Summary</span>
+                        </div>
+                    </a>
+
+                    <a asp-controller="Reports" asp-action="StudentsByPeriod"
+                       class="list-group-item list-group-item-action py-3 report-link shadow-sm mb-2 border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-light p-2 me-3">
+                                <i class="fas fa-calendar-check text-info"></i>
+                            </div>
+                            <span class="fw-semibold">Students  Period </span>
+                        </div>
+                    </a>
+
+                    <a asp-controller="Reports" asp-action="OutstandingPayments"
+                       class="list-group-item list-group-item-action py-3 report-link shadow-sm mb-2 border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-light p-2 me-3">
+                                <i class="fas fa-clock text-danger"></i>
+                            </div>
+                            <span class="fw-semibold">OutstandingPayments Tracker</span>
+                        </div>
+                    </a>
+
+                    <a asp-controller="Reports" asp-action="ExamPerformance"
+                       class="list-group-item list-group-item-action py-3 report-link shadow-sm border-0">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-light p-2 me-3">
+                                <i class="fas fa-chalkboard-teacher text-warning"></i>
+                            </div>
+                            <span class="fw-semibold">Exam  Performance </span>
+                        </div>
+                    </a>
+
+                </div>
+
+                <div class="mt-auto p-3 bg-light rounded-4 text-center mt-4">
+                    <p class="small text-muted mb-0 font-italic">"Data is the foundation of Zeal excellence."</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('academicChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Avg Score %',
+                data: [65, 72, 68, 85, 82, 90],
+                borderColor: '#6f42c1',
+                tension: 0.4,
+                fill: true,
+                backgroundColor: 'rgba(111, 66, 193, 0.1)'
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+</script>

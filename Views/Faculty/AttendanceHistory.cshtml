@@ -1,0 +1,186 @@
+﻿@model ZealEducationManager.Models.Batch
+@{
+    var days = ViewBag.DaysInMonth as List<DateTime>;
+    var lookup = ViewBag.AttendanceLookup as ILookup<int, ZealEducationManager.Models.Attendance>;
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --weekend-bg: #f8f6ff;
+    }
+
+    .attendance-matrix-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(111, 66, 193, 0.1);
+        overflow: hidden;
+    }
+
+    /* Header Styling */
+    .matrix-header {
+        background: linear-gradient(45deg, var(--dark-purple), var(--primary-purple));
+        padding: 1.5rem;
+        border: none;
+    }
+
+    /* Table & Sticky Column */
+    .matrix-table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .matrix-table thead th {
+            background-color: var(--light-purple);
+            color: var(--dark-purple);
+            font-weight: 700;
+            border: 1px solid rgba(111, 66, 193, 0.1);
+            vertical-align: middle;
+        }
+
+    .sticky-col {
+        position: sticky;
+        left: 0;
+        background-color: white !important;
+        z-index: 10;
+        border-right: 3px solid var(--primary-purple) !important;
+        min-width: 200px;
+        box-shadow: 5px 0 10px rgba(0,0,0,0.05);
+    }
+
+    /* Status Indicators */
+    .status-p {
+        color: #2dce89;
+        background: #e6f9f0;
+        border-radius: 4px;
+        padding: 2px 5px;
+    }
+
+    .status-a {
+        color: #f5365c;
+        background: #fee7eb;
+        border-radius: 4px;
+        padding: 2px 5px;
+    }
+
+    .status-l {
+        color: #fb6340;
+        background: #fff0ec;
+        border-radius: 4px;
+        padding: 2px 5px;
+    }
+
+    .weekend-cell {
+        background-color: var(--weekend-bg) !important;
+    }
+
+    .nav-btn {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.3);
+        transition: 0.3s;
+    }
+
+        .nav-btn:hover {
+            background: white;
+            color: var(--dark-purple);
+        }
+
+    .matrix-table tbody tr:hover td {
+        background-color: rgba(111, 66, 193, 0.05) !important;
+    }
+</style>
+
+<div class="card attendance-matrix-card">
+    <div class="card-header matrix-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0 text-white fw-bold">
+            <i class="fas fa-calendar-check me-2"></i>@ViewBag.BatchName - @(((DateTime)days[0]).ToString("MMMM yyyy"))
+        </h4>
+        <div class="btn-group">
+            <a asp-action="AttendanceHistory" asp-route-batchId="@Model.BatchId"
+               asp-route-month="@(((DateTime)days[0]).AddMonths(-1).Month)"
+               asp-route-year="@(((DateTime)days[0]).AddMonths(-1).Year)"
+               class="btn btn-sm nav-btn px-3"><i class="fas fa-chevron-left me-1"></i> Prev</a>
+
+            <a asp-action="AttendanceHistory" asp-route-batchId="@Model.BatchId"
+               asp-route-month="@(((DateTime)days[0]).AddMonths(1).Month)"
+               asp-route-year="@(((DateTime)days[0]).AddMonths(1).Year)"
+               class="btn btn-sm nav-btn px-3">Next <i class="fas fa-chevron-right ms-1"></i></a>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0 text-center table-sm matrix-table">
+                <thead>
+                    <tr>
+                        <th class="sticky-col text-start px-3 py-3">Student Name</th>
+                        @foreach (var day in days)
+                        {
+                            bool isWeekend = day.DayOfWeek == DayOfWeek.Sunday || day.DayOfWeek == DayOfWeek.Saturday;
+                            <th class="@(isWeekend ? "weekend-cell" : "")">
+                                <span class="small opacity-75">@day.ToString("ddd")</span><br />
+                                <span class="fs-6">@day.Day</span>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Model.Candidates)
+                    {
+                        <tr>
+                            <td class="sticky-col text-start px-3 fw-bold text-dark">@student.FullName</td>
+                            @foreach (var day in days)
+                            {
+                                var record = lookup[student.CandidateId].FirstOrDefault(a => a.AttendanceDate.Date == day.Date);
+                                bool isWeekend = day.DayOfWeek == DayOfWeek.Sunday || day.DayOfWeek == DayOfWeek.Saturday;
+
+                                <td class="@(isWeekend ? "weekend-cell" : "") align-middle">
+                                    @if (record != null)
+                                    {
+                                        <span class="fw-bold status-@GetShortStatus(record.Status)"
+                                              title="@record.Remarks"
+                                              data-bs-toggle="tooltip">
+                                            @GetIcon(record.Status)
+                                        </span>
+                                    }
+                                    else if (day > DateTime.Today)
+                                    {
+                                        <span class="text-muted opacity-25">·</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger fw-bold opacity-50" style="font-size: 0.7rem;">?</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-white py-3">
+        <div class="d-flex gap-4 justify-content-center small">
+            <span><b class="status-p">P</b> Present</span>
+            <span><b class="status-a">A</b> Absent</span>
+            <span><b class="status-l">L</b> Late</span>
+            <span><b class="text-danger">?</b> Missing</span>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetShortStatus(string status) => status?.ToLower().Substring(0, 1) ?? "unknown";
+
+    string GetIcon(string status) => status switch
+    {
+        "Present" => "P",
+        "Absent" => "A",
+        "Late" => "L",
+        _ => "-"
+    };
+}

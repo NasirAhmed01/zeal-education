@@ -1,0 +1,200 @@
+﻿@model ZealEducationManager.Models.Batch
+
+@{
+    ViewData["Title"] = "Delete Batch";
+}
+
+<style>
+    :root {
+        --danger: #dc3545;
+        --danger-dark: #b02a37;
+        --soft-danger: #fff5f6;
+        --border: #f5c2c7;
+    }
+
+    body {
+        background: linear-gradient(135deg, #fff5f6, #ffe9ec);
+    }
+
+    .delete-container {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .delete-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 40px;
+        border-top: 6px solid var(--danger);
+        box-shadow: 0 20px 40px rgba(220, 53, 69, 0.15);
+    }
+
+    .delete-header {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--danger-dark);
+        margin-bottom: 5px;
+    }
+
+    .delete-subtitle {
+        color: #6c757d;
+        margin-bottom: 30px;
+    }
+
+    .warning-box {
+        background: var(--soft-danger);
+        border: 1px solid var(--border);
+        padding: 18px 22px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        color: var(--danger-dark);
+        font-weight: 500;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px 35px;
+        margin-bottom: 35px;
+    }
+
+    .detail-box {
+        background: #fafafa;
+        border: 1px solid #eee;
+        border-radius: 12px;
+        padding: 15px 18px;
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: #999;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .action-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #eee;
+        padding-top: 20px;
+    }
+
+    .btn-cancel {
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        padding: 10px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        color: #555;
+        transition: 0.3s;
+    }
+
+        .btn-cancel:hover {
+            background: #e9ecef;
+            color: #000;
+        }
+
+    .btn-delete {
+        background: linear-gradient(45deg, var(--danger-dark), var(--danger));
+        border: none;
+        color: white;
+        padding: 10px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(220, 53, 69, 0.4);
+            opacity: 0.95;
+        }
+
+    @@media(max-width: 768px) {
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-row {
+            flex-direction: column-reverse;
+            gap: 15px;
+        }
+
+        .btn-delete, .btn-cancel {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="container delete-container py-5">
+
+    <h2 class="delete-header">Delete Batch</h2>
+    <p class="delete-subtitle">Are you sure you want to deactivate this batch?</p>
+
+    <div class="delete-card">
+
+        <div class="warning-box">
+            ⚠ This action will mark the batch as <strong>Inactive</strong>.
+            The record will not be permanently removed.
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-box">
+                <div class="detail-label">Batch Code</div>
+                <div class="detail-value">@Model.BatchCode</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Batch Name</div>
+                <div class="detail-value">@Model.BatchName</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Course</div>
+                <div class="detail-value">@Model.Course?.CourseName</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Faculty</div>
+                <div class="detail-value">@Model.Faculty?.FullName</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Start Date</div>
+                <div class="detail-value">@Model.StartDate.ToString("dd MMM yyyy")</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Status</div>
+                <div class="detail-value">@Model.Status</div>
+            </div>
+
+        </div>
+
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="BatchId" />
+
+            <div class="action-row">
+                <a asp-action="Index" class="btn-cancel">
+                    ← Cancel
+                </a>
+
+                <button type="submit" class="btn-delete">
+                    🗑 Confirm Delete
+                </button>
+            </div>
+        </form>
+
+    </div>
+
+</div>

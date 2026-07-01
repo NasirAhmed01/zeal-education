@@ -1,0 +1,138 @@
+﻿@model ZealEducationManager.Models.Enquiry
+
+@{
+    ViewData["Title"] = "Approve Enrollment";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card approve-card border-0 shadow-lg">
+                <div class="card-header bg-purple-gradient text-white p-4">
+                    <h4 class="mb-0 fw-bold">
+                        <i class="fas fa-user-check me-2"></i> Approve Enquiry
+                    </h4>
+                    <small class="opacity-75">Convert prospective lead to student</small>
+                </div>
+
+                <div class="card-body p-4 bg-purple-light">
+                    <form asp-action="Approve" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="enquiryId" value="@Model.EnquiryId" />
+
+                        <div class="mb-4">
+                            <label class="form-label text-purple fw-bold small text-uppercase">Student Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-purple">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                <input class="form-control border-start-0 ps-0 fw-semibold bg-white"
+                                       value="@Model.StudentName" readonly />
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-purple fw-bold small text-uppercase">Assign Batch</label>
+                            <select name="batchId" class="form-select custom-select-purple shadow-sm" required>
+                                <option value="">-- Select Available Batch --</option>
+                                @foreach (var b in (SelectList)ViewBag.Batches)
+                                {
+                                    <option value="@b.Value">@b.Text</option>
+                                }
+                            </select>
+                            <div class="form-text mt-2">
+                                <i class="fas fa-info-circle me-1"></i> Selection will lock the student into this schedule.
+                            </div>
+                        </div>
+
+                        <hr class="my-4 opacity-25">
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-purple btn-lg shadow">
+                                <i class="fas fa-rocket me-2"></i> Approve & Convert
+                            </button>
+                            <a asp-action="Index" class="btn btn-link text-purple-soft text-decoration-none">
+                                Cancel and return
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #5a2d91;
+        --soft-purple-bg: #f4f0fa;
+        --purple-gradient: linear-gradient(135deg, #6f42c1 0%, #a29bfe 100%);
+    }
+
+    .bg-purple-gradient {
+        background: var(--purple-gradient);
+    }
+
+    .bg-purple-light {
+        background-color: var(--soft-purple-bg);
+    }
+
+    .text-purple {
+        color: var(--dark-purple);
+    }
+
+    .text-purple-soft {
+        color: #6c757d;
+        transition: color 0.2s;
+    }
+
+        .text-purple-soft:hover {
+            color: var(--primary-purple);
+        }
+
+    .approve-card {
+        border-radius: 20px;
+        overflow: hidden;
+        /* Glassmorphism subtle effect */
+        backdrop-filter: blur(10px);
+    }
+
+    .custom-select-purple {
+        border: 2px solid #e1d5f2;
+        border-radius: 10px;
+        padding: 12px;
+    }
+
+        .custom-select-purple:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25rem rgba(111, 66, 193, 0.25);
+        }
+
+    .btn-purple {
+        background-color: var(--primary-purple);
+        border: none;
+        color: white;
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-purple:hover {
+            background-color: var(--dark-purple);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(111, 66, 193, 0.4) !important;
+            color: white;
+        }
+
+    .input-group-text {
+        border: 2px solid #e1d5f2;
+        border-radius: 10px 0 0 10px;
+    }
+
+    .form-control[readonly] {
+        border: 2px solid #e1d5f2;
+        border-radius: 0 10px 10px 0;
+    }
+</style>

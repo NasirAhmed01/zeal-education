@@ -1,0 +1,205 @@
+﻿@model IEnumerable<ZealEducationManager.Models.Candidate>
+
+@{
+    ViewData["Title"] = "Candidates";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --soft-purple: #f6f2ff;
+        --border-purple: #e4dcf0;
+    }
+
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Header Styling */
+    .page-header {
+        background: linear-gradient(135deg, #2f1952, #6f42c1);
+        padding: 30px;
+        border-radius: 20px;
+        color: white;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 20px rgba(111, 66, 193, 0.2);
+    }
+
+    /* Search Box */
+    .search-input {
+        border-radius: 50px;
+        padding: 12px 25px 12px 45px;
+        border: 2px solid var(--border-purple);
+        transition: 0.3s;
+    }
+
+        .search-input:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25rem rgba(111, 66, 193, 0.1);
+        }
+
+    .search-container {
+        position: relative;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary-purple);
+    }
+
+    /* Table Design */
+    .candidate-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        overflow: hidden;
+        border: none;
+    }
+
+    .custom-table thead th {
+        background-color: var(--soft-purple);
+        color: var(--dark-purple);
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        padding: 15px;
+        border: none;
+    }
+
+    .custom-table td {
+        vertical-align: middle;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    /* UI Components */
+    .reg-pill {
+        background: var(--soft-purple);
+        color: var(--primary-purple);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-family: monospace;
+    }
+
+    .badge-active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-other {
+        background: #f3f4f6;
+        color: #374151;
+    }
+
+    .btn-action {
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-view {
+        background: var(--soft-purple);
+        color: var(--primary-purple);
+    }
+
+        .btn-view:hover {
+            background: var(--primary-purple);
+            color: white;
+        }
+
+    .btn-delete {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            color: white;
+        }
+</style>
+
+<div class="container py-4">
+
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fas fa-users me-2"></i> Candidates List</h2>
+            <p class="mb-0 opacity-75">View and manage all registered candidates in the system.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-light btn-lg fw-bold rounded-pill px-4 shadow-sm text-primary">
+            <i class="fas fa-plus-circle me-1"></i> Add New Candidate
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-5">
+            <form method="get" class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" name="searchString" class="form-control search-input shadow-sm" placeholder="Search by name or registration..." />
+            </form>
+        </div>
+    </div>
+
+    <div class="candidate-card">
+        <div class="table-responsive">
+            <table class="table custom-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Registration</th>
+                        <th>Candidate Details</th>
+                        <th>Batch</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td><span class="reg-pill">@c.RegistrationNo</span></td>
+                            <td>
+                                <div class="fw-bold text-dark">@c.FirstName @c.LastName</div>
+                                <div class="text-muted small">@c.Email</div>
+                            </td>
+                            <td>
+                                <span class="text-secondary"><i class="fas fa-graduation-cap me-1"></i> @(c.Batch?.BatchName ?? "Not Assigned")</span>
+                            </td>
+                            <td>
+                                @if (c.Status == "Active")
+                                {
+                                    <span class="badge badge-active rounded-pill px-3 py-2">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-other rounded-pill px-3 py-2">@c.Status</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Details" asp-route-id="@c.CandidateId" class="btn-action btn-view">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@c.CandidateId"
+                                       class="btn-action btn-delete"
+                                       onclick="return confirm('Are you sure you want to delete @c.FirstName?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

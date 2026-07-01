@@ -1,0 +1,180 @@
+@model ZealEducationManager.Models.Faculty
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --soft-bg: #fcfaff;
+    }
+
+    body {
+        background-color: var(--soft-bg);
+    }
+
+    .edit-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(111, 66, 193, 0.1);
+        overflow: hidden;
+    }
+
+    .edit-card-header {
+        background: linear-gradient(45deg, var(--dark-purple), var(--primary-purple));
+        padding: 1.5rem;
+        border: none;
+    }
+
+    .form-label {
+        color: var(--dark-purple);
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .form-control {
+        border: 2px solid #eee;
+        border-radius: 10px;
+        padding: 10px 15px;
+        transition: all 0.3s;
+    }
+
+        .form-control:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25rem rgba(111, 66, 193, 0.1);
+            background-color: #fff;
+        }
+
+    /* Switch styling for IsActive */
+    .form-check-input:checked {
+        background-color: var(--primary-purple);
+        border-color: var(--primary-purple);
+    }
+
+    .btn-update {
+        background: linear-gradient(45deg, var(--dark-purple), var(--primary-purple));
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(111, 66, 193, 0.3);
+            color: white;
+        }
+
+    .btn-back {
+        border: 2px solid var(--primary-purple);
+        color: var(--primary-purple);
+        border-radius: 10px;
+        padding: 10px 25px;
+        font-weight: 600;
+    }
+
+        .btn-back:hover {
+            background: var(--light-purple);
+            color: var(--dark-purple);
+        }
+
+    .faculty-code-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-family: monospace;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card edit-card">
+                <div class="card-header edit-card-header text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 fw-bold"><i class="fas fa-user-edit me-2"></i>Edit Faculty Profile</h4>
+                        <small class="opacity-75">Update the information for the selected faculty member</small>
+                    </div>
+                    <span class="faculty-code-badge">ID: @Model.FacultyCode</span>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="FacultyId" />
+                        <input type="hidden" asp-for="UserId" />
+                        <input type="hidden" asp-for="FacultyCode" />
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-bold"><i class="fas fa-user me-2 text-primary"></i>First Name</label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-bold"><i class="fas fa-user me-2 text-primary"></i>Last Name</label>
+                                <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-bold"><i class="fas fa-envelope me-2 text-primary"></i>Email Address</label>
+                                <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label fw-bold"><i class="fas fa-phone me-2 text-primary"></i>Phone Number</label>
+                                <input asp-for="Phone" class="form-control" placeholder="+92..." />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Qualification" class="form-label fw-bold"><i class="fas fa-graduation-cap me-2 text-primary"></i>Qualification</label>
+                                <input asp-for="Qualification" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Specialization" class="form-label fw-bold"><i class="fas fa-star me-2 text-primary"></i>Specialization</label>
+                                <input asp-for="Specialization" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Salary" class="form-label fw-bold"><i class="fas fa-money-bill-wave me-2 text-primary"></i>Salary</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">?</span>
+                                    <input asp-for="Salary" type="number" step="0.01" class="form-control border-start-0" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="JoiningDate" class="form-label fw-bold"><i class="fas fa-calendar-alt me-2 text-primary"></i>Joining Date</label>
+                                <input asp-for="JoiningDate" type="date" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-3 rounded-3" style="background-color: var(--light-purple);">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" id="activeSwitch">
+                                <label class="form-check-label fw-bold text-dark" for="activeSwitch">
+                                    <i class="fas fa-power-off me-2"></i>Account Status:
+                                    <span class="text-primary">@(Model.IsActive ? "Active" : "Inactive")</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 d-flex flex-column flex-md-row gap-3">
+                            <button type="submit" class="btn btn-update text-white">
+                                <i class="fas fa-save me-2"></i>Update Faculty Member
+                            </button>
+                            <a asp-action="Index" class="btn btn-back">
+                                <i class="fas fa-times me-2"></i>Discard Changes
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

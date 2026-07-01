@@ -1,0 +1,202 @@
+﻿@model ZealEducationManager.Models.Faculty
+
+@{
+    ViewData["Title"] = "Faculty Details";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --bg-soft: #f8f9ff;
+    }
+
+    body {
+        background-color: var(--bg-soft);
+    }
+
+    /* Profile Header Card */
+    .profile-header-card {
+        background: linear-gradient(135deg, var(--dark-purple), var(--primary-purple));
+        border: none;
+        border-radius: 20px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(111, 66, 193, 0.2);
+    }
+
+    /* Detail Card */
+    .detail-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        background: white;
+    }
+
+    .info-group {
+        padding: 15px;
+        border-bottom: 1px solid #f1f1f1;
+        transition: 0.3s;
+    }
+
+        .info-group:last-child {
+            border-bottom: none;
+        }
+
+        .info-group:hover {
+            background-color: var(--light-purple);
+            border-radius: 10px;
+        }
+
+    .info-label {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--primary-purple);
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        font-size: 1.1rem;
+        color: #333;
+        font-weight: 500;
+        margin-bottom: 0;
+    }
+
+    /* Avatar Circle */
+    .avatar-large {
+        width: 100px;
+        height: 100px;
+        background: white;
+        color: var(--primary-purple);
+        font-size: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn-edit-purple {
+        background: white;
+        color: var(--primary-purple);
+        border: none;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+        .btn-edit-purple:hover {
+            background: var(--light-purple);
+            color: var(--dark-purple);
+            transform: translateY(-2px);
+        }
+
+    .status-badge-active {
+        background: #2dce89;
+        padding: 5px 15px;
+        border-radius: 50px;
+    }
+
+    .status-badge-inactive {
+        background: #f5365c;
+        padding: 5px 15px;
+        border-radius: 50px;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark"><i class="fas fa-id-card-alt me-2 text-primary"></i>Profile Overview</h2>
+        <a asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">
+            <i class="fas fa-arrow-left me-2"></i>Back to Directory
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card profile-header-card p-4 text-center h-100">
+                <div class="avatar-large fw-bold">
+                    @(Model.FirstName?.Substring(0, 1))
+                </div>
+                <h3 class="fw-bold">@Model.FirstName @Model.LastName</h3>
+                <p class="opacity-75 mb-3">@Model.Specialization</p>
+
+                <div class="mb-4">
+                    @if (Model.IsActive)
+                    {
+                        <span class="status-badge-active small fw-bold">ACTIVE FACULTY</span>
+                    }
+                    else
+                    {
+                        <span class="status-badge-inactive small fw-bold">INACTIVE</span>
+                    }
+                </div>
+
+                <hr class="bg-white opacity-25">
+
+                <div class="text-start small mt-3">
+                    <p class="mb-1 opacity-75">Employee Code:</p>
+                    <p class="fw-bold fs-5">@Model.EmployeeCode</p>
+                </div>
+
+                <div class="mt-auto pt-3">
+                    <a asp-action="Edit" asp-route-id="@Model.FacultyId" class="btn btn-edit-purple w-100 py-2">
+                        <i class="fas fa-edit me-2"></i>Update Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card detail-card p-4">
+                <h4 class="fw-bold text-dark mb-4 border-bottom pb-2">Academic & Professional Details</h4>
+
+                <div class="row">
+                    <div class="col-md-6 info-group">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value">@Model.FirstName @Model.LastName</div>
+                    </div>
+
+                    <div class="col-md-6 info-group">
+                        <div class="info-label">Qualification</div>
+                        <div class="info-value">@Model.Qualification</div>
+                    </div>
+
+                    <div class="col-md-6 info-group">
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value text-primary">@Model.Email</div>
+                    </div>
+
+                    <div class="col-md-6 info-group">
+                        <div class="info-label">Contact Number</div>
+                        <div class="info-value">@Model.Phone</div>
+                    </div>
+
+                    <div class="col-md-6 info-group">
+                        <div class="info-label">Specialization</div>
+                        <div class="info-value text-accent">@Model.Specialization</div>
+                    </div>
+
+                    <div class="col-md-6 info-group">
+                        <div class="info-label">Salary (Monthly)</div>
+                        <div class="info-value text-success fw-bold">₹@Model.Salary?.ToString("N2")</div>
+                    </div>
+                </div>
+
+                <h4 class="fw-bold text-dark mt-5 mb-4 border-bottom pb-2">Actions & History</h4>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-light border text-primary px-3">
+                        <i class="fas fa-print me-1"></i> Print Profile
+                    </button>
+                    <button class="btn btn-sm btn-light border text-primary px-3">
+                        <i class="fas fa-history me-1"></i> View Assigned Batches
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,132 @@
+@model ZealEducationManager.Models.Faculty
+
+@{
+    ViewData["Title"] = "Delete Faculty";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --danger-red: #f5365c;
+    }
+
+    body {
+        background-color: #fcfaff;
+    }
+
+    .delete-container {
+        max-width: 600px;
+        margin: 50px auto;
+    }
+
+    .delete-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(111, 66, 193, 0.15);
+        overflow: hidden;
+    }
+
+    .warning-header {
+        background: linear-gradient(45deg, #8e44ad, var(--primary-purple));
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+
+    .warning-icon {
+        font-size: 4rem;
+        margin-bottom: 15px;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .profile-preview {
+        background-color: var(--light-purple);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border: 1px dashed var(--primary-purple);
+    }
+
+    .faculty-name {
+        color: var(--dark-purple);
+        font-weight: 800;
+        font-size: 1.4rem;
+    }
+
+    .faculty-code {
+        color: var(--primary-purple);
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+    }
+
+    .btn-confirm {
+        background-color: var(--danger-red);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn-confirm:hover {
+            background-color: #d61f47;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 54, 92, 0.3);
+            color: white;
+        }
+
+    .btn-back {
+        color: var(--primary-purple);
+        text-decoration: none;
+        font-weight: 600;
+        padding: 10px 20px;
+        transition: 0.2s;
+    }
+
+        .btn-back:hover {
+            color: var(--dark-purple);
+        }
+</style>
+
+<div class="container delete-container">
+    <div class="card delete-card">
+        <div class="warning-header">
+            <div class="warning-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <h3 class="fw-bold mb-0">Confirm Deletion</h3>
+        </div>
+
+        <div class="card-body p-4 p-md-5 text-center">
+            <p class="text-muted mb-4">
+                You are about to remove this faculty profile from the system.
+                <br><strong>This action cannot be undone.</strong>
+            </p>
+
+            <div class="profile-preview">
+                <div class="small text-uppercase text-muted fw-bold mb-1">Deleting Faculty</div>
+                <div class="faculty-name">@Model.FirstName @Model.LastName</div>
+                <div class="faculty-code mt-1">ID: @Model.FacultyCode</div>
+                <div class="mt-2 small text-muted">@Model.Qualification | @Model.Email</div>
+            </div>
+
+            <form asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.FacultyId" />
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-confirm">
+                        <i class="fas fa-trash-alt me-2"></i>Permanently Delete Profile
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-back mt-2">
+                        <i class="fas fa-arrow-left me-2"></i>No, Keep This Profile
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

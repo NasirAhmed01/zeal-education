@@ -1,0 +1,111 @@
+﻿@model ZealEducationManager.Models.Course
+@{
+    ViewData["Title"] = (Model.CourseId == 0) ? "New Course" : "Edit Course";
+}
+
+<style>
+    .reg-card {
+        border: none;
+        border-radius: 36px;
+        box-shadow: 0 30px 60px rgba(74, 31, 140, 0.15);
+        background: #ffffff;
+        overflow: hidden;
+        max-width: 900px;
+        margin: 2rem auto;
+    }
+
+    .reg-header {
+        background: linear-gradient(125deg, #2f1952, #4a1f8c, #6f42c1);
+        padding: 40px;
+        color: white;
+    }
+
+    .section-divider {
+        border-bottom: 2px solid #f0eafc;
+        margin: 35px 0 25px;
+        position: relative;
+    }
+
+    .section-tag {
+        background: var(--primary-purple);
+        color: white;
+        padding: 5px 18px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        position: absolute;
+        top: -15px;
+        left: 20px;
+        text-transform: uppercase;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        border: 1.8px solid #ece6f5;
+        padding: 12px;
+    }
+
+        .form-control:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25rem rgba(111, 66, 193, 0.1);
+        }
+</style>
+
+<div class="container">
+    <div class="reg-card">
+        <div class="reg-header">
+            <h2 class="fw-bold mb-1">@(Model.CourseId == 0 ? "Create New Course" : "Modify Course")</h2>
+            <p class="mb-0 opacity-75">Define course parameters and financial structure.</p>
+        </div>
+
+        <div class="card-body p-5">
+            <form asp-action="@(Model.CourseId == 0 ? "Create" : "Edit")" method="post">
+                @if (Model.CourseId != 0)
+                {
+                    <input type="hidden" asp-for="CourseId" />
+                }
+
+                <div class="section-divider"><span class="section-tag">Basic Identity</span></div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <label asp-for="CourseCode" class="form-label fw-bold small text-uppercase">Course Code</label>
+                        <input asp-for="CourseCode" class="form-control" placeholder="e.g. CS101" />
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="CourseName" class="form-label fw-bold small text-uppercase">Course Name</label>
+                        <input asp-for="CourseName" class="form-control" placeholder="e.g. Full Stack Web Development" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label fw-bold small text-uppercase">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="section-divider mt-5"><span class="section-tag">Plan & Pricing</span></div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <label asp-for="DurationMonths" class="form-label fw-bold small text-uppercase">Duration (Months)</label>
+                        <input asp-for="DurationMonths" class="form-control" type="number" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CourseFees" class="form-label fw-bold small text-uppercase">Course Fees ($)</label>
+                        <input asp-for="CourseFees" class="form-control" step="0.01" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check form-switch p-3 bg-light rounded-3 w-100 border">
+                            <input asp-for="IsActive" class="form-check-input ms-0 me-2" type="checkbox" checked>
+                            <label class="form-check-label fw-bold small" asp-for="IsActive">Status Active</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 d-flex gap-3">
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold" style="background: #6f42c1; border:none;">
+                        <i class="fas fa-save me-2"></i> Save Course Data
+                    </button>
+                    <a asp-action="Index" class="btn btn-light rounded-pill px-4 py-2 fw-bold text-muted">Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

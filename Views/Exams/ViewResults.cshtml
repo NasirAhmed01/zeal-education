@@ -1,0 +1,303 @@
+@model ZealEducationManager.Models.Exam
+
+@{
+    ViewData["Title"] = "Exam Results";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b208c;
+        --light-purple: #f3e5f5;
+        --accent-purple: #9c27b0;
+        --glass-purple: rgba(111, 66, 193, 0.05);
+    }
+
+    body {
+        background-color: #fcfaff;
+    }
+
+    /* Info Card Styling */
+    .exam-info-card {
+        border: none;
+        border-radius: 15px;
+        background: linear-gradient(135deg, var(--dark-purple), var(--primary-purple));
+        color: white;
+        box-shadow: 0 10px 20px rgba(75, 32, 140, 0.2);
+    }
+
+    .info-label {
+        opacity: 0.8;
+        font-size: 0.85rem;
+        margin-bottom: 2px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    /* Stat Cards */
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        border: 1px solid var(--light-purple);
+        transition: transform 0.3s ease;
+        height: 100%;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(111, 66, 193, 0.1);
+        }
+
+    .stat-label {
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--dark-purple);
+    }
+
+    /* Table Styling */
+    .purple-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    .table thead {
+        background-color: var(--primary-purple);
+        color: white;
+    }
+
+        .table thead th {
+            border: none;
+            padding: 15px;
+        }
+
+    /* Badges Customization */
+    .badge-pass {
+        background-color: #2dce89;
+        color: white;
+    }
+
+    .badge-fail {
+        background-color: #f5365c;
+        color: white;
+    }
+
+    .badge-absent {
+        background-color: #feb236;
+        color: white;
+    }
+
+    .badge-rank-1 {
+        background: linear-gradient(45deg, #ffd700, #ffa500);
+        color: white;
+        border: none;
+    }
+
+    /* Topper Alert */
+    .topper-alert {
+        background: var(--light-purple);
+        border: 2px dashed var(--primary-purple);
+        border-radius: 12px;
+        color: var(--dark-purple);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark"><i class="fas fa-poll-h me-2 text-primary"></i>Exam Analysis: @Model.ExamName</h2>
+        <a href="@Url.Action("Index")" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
+
+    <div class="card exam-info-card mb-4">
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-3 border-end border-white border-opacity-25">
+                    <div class="info-label text-uppercase">Course</div>
+                    <div class="info-value">@Model.Course?.CourseName</div>
+                    <div class="info-label mt-2 text-uppercase">Batch</div>
+                    <div class="info-value">@Model.Batch?.BatchName</div>
+                </div>
+                <div class="col-md-3 border-end border-white border-opacity-25 ps-md-4">
+                    <div class="info-label text-uppercase">Date</div>
+                    <div class="info-value">@Model.ExamDate.ToString("dd MMM, yyyy")</div>
+                    <div class="info-label mt-2 text-uppercase">Duration</div>
+                    <div class="info-value">@Model.Duration Mins</div>
+                </div>
+                <div class="col-md-3 border-end border-white border-opacity-25 ps-md-4">
+                    <div class="info-label text-uppercase">Total Marks</div>
+                    <div class="info-value">@Model.TotalMarks</div>
+                    <div class="info-label mt-2 text-uppercase">Passing Marks</div>
+                    <div class="info-value">@Model.PassingMarks</div>
+                </div>
+                <div class="col-md-3 ps-md-4 d-flex align-items-center justify-content-center">
+                    <div class="text-center">
+                        <i class="fas fa-file-invoice fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.ExamResults != null && Model.ExamResults.Any())
+    {
+        var totalStudents = Model.ExamResults.Count;
+        var passedStudents = Model.ExamResults.Count(r => r.Status == "Pass");
+        var failedStudents = Model.ExamResults.Count(r => r.Status == "Fail");
+        var passPercentage = totalStudents > 0 ? Math.Round((decimal)passedStudents / totalStudents * 100, 2) : 0;
+        var averageMarks = Model.ExamResults.Where(r => r.Status != "Absent").Any()
+        ? Math.Round(Model.ExamResults.Where(r => r.Status != "Absent").Average(r => r.MarksObtained), 2)
+        : 0;
+        var highestMarks = Model.ExamResults.Any() ? Model.ExamResults.Max(r => r.MarksObtained) : 0;
+        var topper = Model.ExamResults.FirstOrDefault(r => r.MarksObtained == highestMarks);
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-label">TOTAL STUDENTS</div>
+                    <div class="stat-number">@totalStudents</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-label">PASS PERCENTAGE</div>
+                    <div class="stat-number text-success">@passPercentage%</div>
+                    <div class="progress mt-2" style="height: 5px;">
+                        <div class="progress-bar bg-success" style="width: @passPercentage%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-label">AVERAGE SCORE</div>
+                    <div class="stat-number" style="color: var(--accent-purple)">@averageMarks</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-label">HIGHEST SCORE</div>
+                    <div class="stat-number text-primary">@highestMarks</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card purple-card">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-list-ol me-2 text-primary"></i>Merit List</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Rank</th>
+                                <th>Registration</th>
+                                <th>Student Name</th>
+                                <th class="text-center">Score</th>
+                                <th class="text-center">Percentage</th>
+                                <th class="text-center">Grade</th>
+                                <th class="text-end pe-4">Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int rank = 1;
+                                var sortedResults = Model.ExamResults.OrderByDescending(r => r.MarksObtained).ToList();
+                            }
+                            @foreach (var result in sortedResults)
+                            {
+                                var percentage = Model.TotalMarks > 0 ? Math.Round((result.MarksObtained / Model.TotalMarks) * 100, 2) : 0;
+                                <tr>
+                                    <td class="ps-4">
+                                        @if (result.Status != "Absent")
+                                        {
+                                            if (rank == 1)
+                                            {
+                                                <span class="badge badge-rank-1 px-3"><i class="fas fa-crown me-1"></i> TOPPER</span>
+                                            }
+                                            else
+                                            {
+
+                                                <span class="fw-bold text-muted">#@rank</span>
+                                            }
+                                        }
+                                        else
+                                        {
+
+                                            <span class="text-muted">--</span>
+                                        }
+                                    </td>
+                                    <td class="fw-bold">@result.Candidate?.RegistrationNo</td>
+                                    <td>@result.Candidate?.FullName</td>
+                                    <td class="text-center"><strong>@result.MarksObtained</strong> <small class="text-muted">/ @Model.TotalMarks</small></td>
+                                    <td class="text-center">
+                                        <span class="fw-bold @(percentage >= Model.PassingMarks ? "text-success" : "text-danger")">@percentage%</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-primary border border-primary border-opacity-25 px-3">@(result.Grade ?? "N/A")</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        @if (result.Status == "Pass")
+                                        {
+                                            <span class="badge badge-pass rounded-pill px-3">Pass</span>
+                                        }
+                                        else if (result.Status == "Fail")
+                                        {
+
+                                            <span class="badge badge-fail rounded-pill px-3">Fail</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="badge badge-absent rounded-pill px-3">Absent</span>
+                                        }
+                                    </td>
+                                </tr>
+                                if (result.Status != "Absent") { rank++; }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @if (topper != null)
+        {
+            <div class="topper-alert p-3 mt-4 d-flex align-items-center">
+                <div class="bg-primary text-white rounded-circle p-3 me-3">
+                    <i class="fas fa-award fa-2x"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-bold">Congratulations, @topper.Candidate?.FullName!</h5>
+                    <span>Highest score of <strong>@highestMarks</strong> achieved in this examination.</span>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 mt-5">
+            <div class="card-body p-5 text-center">
+                <i class="fas fa-clipboard-list fa-4x mb-3 text-light-purple"></i>
+                <h4 class="text-muted">No results found yet.</h4>
+                <a href="@Url.Action("EnterMarks", new { id = Model.ExamId })" class="btn btn-primary mt-3">
+                    <i class="fas fa-plus me-1"></i> Click here to enter marks
+                </a>
+            </div>
+        </div>
+    }
+</div>

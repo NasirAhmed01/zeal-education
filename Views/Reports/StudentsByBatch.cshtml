@@ -1,0 +1,1104 @@
+﻿@model ZealEducationManager.ViewModels.StudentBatchReportViewModel
+
+@{
+    ViewData["Title"] = "Students by Batch";
+}
+
+<style>
+    <style >
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4a1f8c;
+        --deep-purple: #361a5e;
+        --soft-purple-bg: #faf8ff;
+        --border-purple: #e6def5;
+        --accent-purple: #9d72e9;
+        --neon-purple: #b794f4;
+        --success-green: #28a745;
+        --warning-orange: #f59e0b;
+        --danger-red: #ef4444;
+        --info-blue: #3b82f6;
+        --gray-soft: #6b7280;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(145deg, #f9f8ff 0%, #f2effa 100%);
+        margin: 0;
+        padding: 30px;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* ===== BATCH HEADER - PREMIUM GRADIENT ===== */
+    .batch-header {
+        background: linear-gradient(145deg, #2f1952, #4a1f8c, #6f42c1, #8551d9);
+        padding: 36px 40px;
+        border-radius: 32px;
+        color: white;
+        box-shadow: 0 20px 45px -12px rgba(74, 31, 140, 0.35);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out;
+    }
+
+        .batch-header::after {
+            content: "📦";
+            position: absolute;
+            right: 30px;
+            top: 15px;
+            font-size: 6rem;
+            opacity: 0.1;
+            transform: rotate(5deg);
+            pointer-events: none;
+        }
+
+        .batch-header::before {
+            content: "";
+            position: absolute;
+            bottom: -50px;
+            left: -40px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+
+        .batch-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .batch-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    .batch-code {
+        background: rgba(255,255,255,0.15);
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255,255,255,0.2);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .batch-code::before {
+            content: "🔖";
+            font-size: 0.9rem;
+        }
+
+    /* ===== SELECTION CARD - GLASS PREMIUM ===== */
+    .selection-card {
+        border: none;
+        border-radius: 28px;
+        background: white;
+        box-shadow: 0 15px 35px -10px rgba(74, 31, 140, 0.08);
+        border-left: 6px solid var(--accent-purple);
+        padding: 28px 30px;
+        margin-bottom: 32px;
+        transition: all 0.3s ease;
+        animation: slideUp 0.6s ease-out 0.1s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+        .selection-card:hover {
+            box-shadow: 0 20px 45px -12px rgba(111, 66, 193, 0.15);
+            transform: translateY(-2px);
+        }
+
+    .selection-title {
+        color: var(--dark-purple);
+        font-weight: 700;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .selection-title::before {
+            content: "⚙️";
+            font-size: 1.2rem;
+        }
+
+    .selection-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-end;
+    }
+
+    .form-group {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: var(--dark-purple);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .form-label i {
+            color: var(--primary-purple);
+        }
+
+    .form-select {
+        border-radius: 50px;
+        border: 2px solid #ece6f5;
+        padding: 14px 24px;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        background: white;
+        color: #1e1e2c;
+        font-weight: 500;
+        width: 100%;
+        appearance: none;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="%236f42c1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>');
+        background-repeat: no-repeat;
+        background-position: right 22px center;
+        background-size: 16px;
+        padding-right: 52px;
+    }
+
+        .form-select:hover {
+            border-color: #cbbde2;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 5px rgba(111, 66, 193, 0.08);
+            outline: none;
+        }
+
+    .btn-load {
+        background: linear-gradient(145deg, var(--primary-purple), var(--dark-purple));
+        color: white;
+        border: none;
+        padding: 14px 36px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        transition: 0.2s;
+        box-shadow: 0 8px 18px -6px rgba(111,66,193,0.4);
+    }
+
+        .btn-load:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 24px -8px rgba(74,31,140,0.5);
+        }
+
+        .btn-load::before {
+            content: "🔄";
+            font-size: 1rem;
+        }
+
+    /* ===== INFO DISPLAY CARD ===== */
+    .info-display-card {
+        border: none;
+        border-radius: 28px;
+        background: white;
+        box-shadow: 0 20px 45px -15px rgba(74, 31, 140, 0.1);
+        padding: 28px 30px;
+        margin-bottom: 32px;
+        transition: all 0.3s ease;
+        animation: slideUp 0.6s ease-out 0.2s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+        .info-display-card:hover {
+            box-shadow: 0 25px 55px -15px rgba(111, 66, 193, 0.15);
+        }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        padding: 0 16px;
+        border-right: 2px solid #f0ecf5;
+    }
+
+        .info-item:last-child {
+            border-right: none;
+        }
+
+    .info-label {
+        color: #6b7280;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .info-label i {
+            color: var(--primary-purple);
+        }
+
+    .info-value {
+        color: var(--dark-purple);
+        font-weight: 700;
+        font-size: 1.3rem;
+        line-height: 1.2;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    .info-sub {
+        color: #8a7da0;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    /* ===== BATCH STAT CARD ===== */
+    .batch-stat-card {
+        background: white;
+        border: none;
+        border-radius: 24px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 15px 35px -10px rgba(0,0,0,0.05);
+        transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+        position: relative;
+        overflow: hidden;
+        animation: slideUp 0.6s ease-out forwards;
+        opacity: 0;
+        border: 1.5px solid #f0ecf5;
+    }
+
+    .stats-grid .batch-stat-card:nth-child(1) {
+        animation-delay: 0.3s;
+    }
+
+    .stats-grid .batch-stat-card:nth-child(2) {
+        animation-delay: 0.35s;
+    }
+
+    .stats-grid .batch-stat-card:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    .stats-grid .batch-stat-card:nth-child(4) {
+        animation-delay: 0.45s;
+    }
+
+    .batch-stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 25px 50px -12px rgba(111, 66, 193, 0.15);
+        border-color: var(--accent-purple);
+    }
+
+    .batch-stat-card::after {
+        content: "";
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(circle, rgba(157,114,233,0.04) 0%, rgba(255,255,255,0) 70%);
+        border-radius: 50%;
+    }
+
+    .stat-icon {
+        font-size: 2rem;
+        color: var(--primary-purple);
+        margin-bottom: 16px;
+        opacity: 0.9;
+        transition: 0.3s;
+    }
+
+    .batch-stat-card:hover .stat-icon {
+        transform: scale(1.1);
+        color: var(--accent-purple);
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 8px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--dark-purple);
+        line-height: 1;
+        margin-bottom: 6px;
+        letter-spacing: -0.02em;
+    }
+
+    .stat-trend {
+        font-size: 0.7rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        color: #10b981;
+        font-weight: 600;
+    }
+
+        .stat-trend.negative {
+            color: var(--danger-red);
+        }
+
+    /* ===== STUDENT TABLE CARD ===== */
+    .student-table-card {
+        border: none;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 20px 45px -15px rgba(74, 31, 140, 0.1);
+        background: white;
+        animation: slideUp 0.6s ease-out 0.5s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+        transition: all 0.3s ease;
+    }
+
+        .student-table-card:hover {
+            box-shadow: 0 25px 55px -15px rgba(111, 66, 193, 0.15);
+        }
+
+    .table-header {
+        background: linear-gradient(145deg, #faf9ff, #f5f0ff);
+        padding: 24px 28px;
+        border-bottom: 1px solid #edeaf2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .table-title {
+        color: var(--dark-purple);
+        font-weight: 750;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+    }
+
+        .table-title::before {
+            content: "👥";
+            font-size: 1.2rem;
+        }
+
+    .table-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-export {
+        background: white;
+        border: 2px solid #e4dcf0;
+        color: var(--dark-purple);
+        padding: 10px 24px;
+        border-radius: 40px;
+        font-weight: 650;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+
+        .btn-export:hover {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-export::before {
+            content: "📥";
+            font-size: 0.95rem;
+        }
+
+    .btn-add {
+        background: linear-gradient(145deg, var(--primary-purple), var(--dark-purple));
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 40px;
+        font-weight: 650;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+        box-shadow: 0 8px 18px -6px rgba(111,66,193,0.3);
+    }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px -8px rgba(74,31,140,0.4);
+        }
+
+        .btn-add::before {
+            content: "➕";
+            font-size: 0.9rem;
+        }
+
+    .table-responsive {
+        padding: 24px;
+        overflow-x: auto;
+    }
+
+    /* ===== CUSTOM TABLE ===== */
+    .table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+        margin-bottom: 0;
+    }
+
+        .table thead th {
+            background: linear-gradient(145deg, #f5f0ff, #ede8ff);
+            color: var(--dark-purple);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            border: none;
+            padding: 18px 20px;
+            font-weight: 800;
+            border-radius: 16px;
+        }
+
+            .table thead th:first-child {
+                border-radius: 20px 0 0 20px;
+            }
+
+            .table thead th:last-child {
+                border-radius: 0 20px 20px 0;
+            }
+
+        .table td {
+            padding: 18px 20px;
+            vertical-align: middle;
+            background: white;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            color: #1f2937;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+            .table tbody tr:hover td {
+                background: #fcfaff;
+                transform: scale(1.01);
+                box-shadow: 0 8px 18px -6px rgba(111,66,193,0.12);
+            }
+
+    /* ===== STUDENT AVATAR ===== */
+    .student-avatar {
+        width: 38px;
+        height: 38px;
+        background: linear-gradient(145deg, #f1edff, #e8e0ff);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dark-purple);
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .student-name {
+        font-weight: 700;
+        color: #1e1e2c;
+    }
+
+    .student-roll {
+        font-size: 0.7rem;
+        color: #8a7da0;
+    }
+
+    /* ===== STATUS BADGES ===== */
+    .status-badge {
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .status-active {
+        background: linear-gradient(145deg, rgba(40,167,69,0.08), rgba(40,167,69,0.12));
+        color: #1e7e34;
+        border: 1px solid rgba(40,167,69,0.2);
+    }
+
+        .status-active::before {
+            content: "●";
+            color: #28a745;
+            font-size: 0.9rem;
+        }
+
+    .status-inactive {
+        background: linear-gradient(145deg, rgba(239,68,68,0.08), rgba(239,68,68,0.12));
+        color: #b02a37;
+        border: 1px solid rgba(239,68,68,0.2);
+    }
+
+        .status-inactive::before {
+            content: "●";
+            color: #ef4444;
+            font-size: 0.9rem;
+        }
+
+    .status-pending {
+        background: linear-gradient(145deg, rgba(245,158,11,0.08), rgba(245,158,11,0.12));
+        color: #856404;
+        border: 1px solid rgba(245,158,11,0.2);
+    }
+
+        .status-pending::before {
+            content: "◔";
+            color: #f59e0b;
+            font-size: 0.9rem;
+        }
+
+    /* ===== ACTION BUTTONS ===== */
+    .action-btns {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-icon {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        border: 1px solid #e4dcf0;
+        background: white;
+        color: #6b5f85;
+        transition: 0.2s;
+        font-size: 0.95rem;
+    }
+
+        .btn-icon:hover {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+            transform: translateY(-2px);
+        }
+
+    /* ===== PAGINATION ===== */
+    .pagination {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 20px 28px;
+        background: white;
+        border-top: 1px solid #edeaf2;
+    }
+
+    .page-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: white;
+        color: #4a4a5e;
+        font-weight: 600;
+        transition: 0.2s;
+        border: 1px solid #edeaf2;
+        cursor: pointer;
+    }
+
+        .page-btn:hover,
+        .page-btn.active {
+            background: var(--primary-purple);
+            color: white;
+            border-color: var(--primary-purple);
+        }
+
+    /* ===== BATCH PROGRESS ===== */
+    .batch-progress {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .progress-bar-custom {
+        flex: 1;
+        height: 8px;
+        background: #edf2f7;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-purple), var(--accent-purple));
+        border-radius: 20px;
+        width: 75%;
+    }
+
+    .progress-text {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--dark-purple);
+    }
+
+    /* ===== FOOTER SUMMARY ===== */
+    .table-footer {
+        background: linear-gradient(145deg, #faf9ff, #f5f0ff);
+        padding: 20px 28px;
+        border-top: 1px solid #edeaf2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .summary-stats {
+        display: flex;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+
+    .summary-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .summary-label {
+        color: #6b5f85;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .summary-value {
+        color: var(--dark-purple);
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @@media (max-width: 1200px) {
+        .info-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .info-item {
+            border-right: none;
+            border-bottom: 2px solid #f0ecf5;
+            padding-bottom: 16px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .selection-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-group {
+            width: 100%;
+        }
+
+        .btn-load {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        body {
+            padding: 20px;
+        }
+
+        .batch-header {
+            padding: 28px;
+        }
+
+            .batch-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .batch-header::after {
+                font-size: 4rem;
+            }
+
+        .selection-card {
+            padding: 24px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .table-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .table-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-export, .btn-add {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-footer {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .summary-stats {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .pagination {
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .batch-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .batch-header::after {
+            font-size: 3rem;
+            right: 20px;
+        }
+
+        .batch-code {
+            font-size: 0.8rem;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+        }
+
+        .table {
+            min-width: 800px;
+        }
+
+        .summary-stats {
+            flex-direction: column;
+            gap: 12px;
+        }
+    }
+
+    /* ===== CUSTOM SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f4f0fc;
+        border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #b09fcc;
+        border-radius: 20px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8f7ab3;
+        }
+
+    /* ===== PRINT STYLES ===== */
+    @@media print {
+        .batch-header {
+            background: #6f42c1;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .selection-card,
+        .table-actions,
+        .btn-export,
+        .btn-add,
+        .pagination {
+            display: none !important;
+        }
+
+        .student-table-card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+
+        .status-badge {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        padding: 60px 30px;
+        text-align: center;
+        background: #faf9ff;
+        border-radius: 24px;
+        color: #8a7da0;
+        font-weight: 500;
+    }
+
+        .empty-state::before {
+            content: "📭";
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+</style>
+ 
+
+<div class="container-fluid py-4">
+    <div class="batch-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 fw-bold"><i class="fas fa-users me-2"></i>Batch Enrollment Report</h2>
+            <p class="mb-0 opacity-75">View and manage students assigned to specific batches</p>
+        </div>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-light rounded-pill px-4 fw-bold text-primary shadow-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <div class="selection-card card mb-4">
+        <div class="card-body py-4">
+            <form method="get" asp-action="StudentsByBatch" class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label fw-bold text-muted small">FILTER BY BATCH</label>
+                    <select name="batchId" class="form-select border-0 bg-light rounded-3" required>
+                        <option value="">-- Choose an active or completed batch --</option>
+                        @foreach (var batch in (SelectList)ViewBag.Batches)
+                        {
+                            <option value="@batch.Value" selected="@batch.Selected">@batch.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold py-2 shadow-sm">
+                        <i class="fas fa-sync-alt me-1"></i> Load Enrollment List
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Batch != null)
+    {
+        <div class="info-display-card card mb-4 p-4">
+            <div class="row text-center text-md-start">
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <div class="info-label">Batch Details</div>
+                    <div class="info-value">@Model.Batch.BatchName</div>
+                    <small class="text-muted">Code: @Model.Batch.BatchCode</small>
+                </div>
+                <div class="col-md-3 mb-3 mb-md-0 border-start-md">
+                    <div class="info-label">Primary Course</div>
+                    <div class="info-value text-primary">@Model.Batch.Course?.CourseName</div>
+                </div>
+                <div class="col-md-3 mb-3 mb-md-0 border-start-md">
+                    <div class="info-label">Instructor</div>
+                    <div class="info-value">@(Model.Batch.Faculty?.FullName ?? "Unassigned")</div>
+                </div>
+                <div class="col-md-3 border-start-md">
+                    <div class="info-label">Commencement</div>
+                    <div class="info-value">@Model.Batch.StartDate.ToString("dd MMM, yyyy")</div>
+                    <span class="badge @(Model.Batch.Status == "Active" ? "bg-success" : "bg-secondary") rounded-pill">@Model.Batch.Status</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4 g-3">
+            <div class="col-md-4">
+                <div class="batch-stat-card">
+                    <i class="fas fa-user-friends stat-icon"></i>
+                    <div class="h3 fw-bold mb-0">@Model.TotalStudents</div>
+                    <div class="small text-muted fw-bold text-uppercase">Total Enrolled</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="batch-stat-card" style="border-bottom: 3px solid #28a745;">
+                    <i class="fas fa-user-check stat-icon text-success"></i>
+                    <div class="h3 fw-bold mb-0 text-success">@Model.ActiveStudents</div>
+                    <div class="small text-muted fw-bold text-uppercase">Currently Active</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="batch-stat-card" style="border-bottom: 3px solid #17a2b8;">
+                    <i class="fas fa-user-graduate stat-icon text-info"></i>
+                    <div class="h3 fw-bold mb-0 text-info">@Model.CompletedStudents</div>
+                    <div class="small text-muted fw-bold text-uppercase">Graduated</div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Students.Any())
+        {
+            <div class="student-table-card card">
+                <div class="card-header bg-white py-3 border-0">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-list me-2 text-primary"></i>Student Manifest</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Registration</th>
+                                <th>Full Name</th>
+                                <th>Contact Details</th>
+                                <th>Enrollment Date</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var student in Model.Students)
+                            {
+                                <tr>
+                                    <td><span class="fw-bold text-primary">#@student.RegistrationNo</span></td>
+                                    <td class="fw-bold text-dark">@student.FullName</td>
+                                    <td>
+                                        <div class="small"><i class="fas fa-envelope me-1 text-muted"></i> @student.Email</div>
+                                        <div class="small"><i class="fas fa-phone me-1 text-muted"></i> @student.Phone</div>
+                                    </td>
+                                    <td class="text-muted">@student.DateOfJoining.ToString("MMM dd, yyyy")</td>
+                                    <td class="text-center">
+                                        @if (student.Status == "Active")
+                                        {
+                                            <span class="badge bg-success rounded-pill px-3">Active</span>
+                                        }
+                                        else if (student.Status == "Completed")
+                                        {
+                                            <span class="badge bg-info rounded-pill px-3">Completed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary rounded-pill px-3">@student.Status</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert bg-white shadow-sm border-0 rounded-4 p-5 text-center">
+                <i class="fas fa-user-slash fa-3x text-muted mb-3 opacity-25"></i>
+                <h5 class="fw-bold text-dark">Batch is Empty</h5>
+                <p class="text-muted">There are no students currently enrolled in this batch.</p>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-layer-group fa-5x text-soft-purple-bg mb-3" style="color: #e2d9f3;"></i>
+            <h4 class="text-muted">Select a batch from the dropdown to display the student roster</h4>
+        </div>
+    }
+</div>

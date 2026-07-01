@@ -1,0 +1,199 @@
+@model ZealEducationManager.Models.Enquiry
+
+@{
+    ViewData["Title"] = "Edit Enquiry";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-purple fw-bold mb-0">
+            <i class="fas fa-edit me-2"></i>Update Enquiry
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-purple shadow-sm">
+            <i class="fas fa-list me-1"></i> Back to List
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-9 mx-auto">
+            <div class="card border-0 shadow-lg edit-card">
+                <div class="card-header bg-purple-gradient text-white p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="edit-icon-bg me-3">
+                            <i class="fas fa-user-edit fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold">Modifying: @Model.FirstName @Model.LastName</h5>
+                            <small class="opacity-75">ID: @Model.EnquiryNo</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 bg-purple-light">
+                    <form asp-action="Edit">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 shadow-sm rounded-3"></div>
+                        <input type="hidden" asp-for="EnquiryId" />
+
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label asp-for="EnquiryNo" class="form-label fw-bold text-purple small">ENQUIRY NUMBER</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 text-purple"><i class="fas fa-hashtag"></i></span>
+                                    <input asp-for="EnquiryNo" class="form-control border-start-0 ps-0 fw-bold bg-light" readonly />
+                                </div>
+                                <span asp-validation-for="EnquiryNo" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-bold text-purple small">FIRST NAME</label>
+                                <input asp-for="FirstName" class="form-control custom-input" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-bold text-purple small">LAST NAME</label>
+                                <input asp-for="LastName" class="form-control custom-input" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-bold text-purple small">EMAIL ADDRESS</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 text-purple"><i class="fas fa-envelope"></i></span>
+                                    <input asp-for="Email" class="form-control border-start-0 ps-0" type="email" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label fw-bold text-purple small">PHONE NUMBER</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 text-purple"><i class="fas fa-phone"></i></span>
+                                    <input asp-for="Phone" class="form-control border-start-0 ps-0" />
+                                </div>
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="CourseId" class="form-label fw-bold text-purple small">COURSE</label>
+                                <select asp-for="CourseId" class="form-select custom-select-purple shadow-sm" asp-items="ViewBag.Courses">
+                                    <option value="">Select Course</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Source" class="form-label fw-bold text-purple small">SOURCE</label>
+                                <select asp-for="Source" class="form-select custom-select-purple shadow-sm">
+                                    <option value="Walk-in">Walk-in</option>
+                                    <option value="Phone">Phone</option>
+                                    <option value="Website">Website</option>
+                                    <option value="Reference">Reference</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Status" class="form-label fw-bold text-purple small">STATUS</label>
+                                <select asp-for="Status" class="form-select custom-select-purple shadow-sm fw-bold @(Model.Status == "Converted" ? "text-success" : "text-primary")">
+                                    <option value="New">New</option>
+                                    <option value="FollowUp">Follow Up</option>
+                                    <option value="Converted">Converted</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="FollowUpDate" class="form-label fw-bold text-purple small">NEXT FOLLOW-UP DATE</label>
+                                <input asp-for="FollowUpDate" class="form-control custom-input" type="date" />
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Remarks" class="form-label fw-bold text-purple small">REMARKS / NOTES</label>
+                                <textarea asp-for="Remarks" class="form-control custom-input" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 d-flex gap-3">
+                            <button type="submit" class="btn btn-purple px-5 py-2 shadow-sm">
+                                <i class="fas fa-save me-2"></i> Update Enquiry
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2 rounded-3">
+                                <i class="fas fa-times me-1"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #5a2d91;
+        --soft-purple-bg: #fdfcff;
+        --purple-gradient: linear-gradient(135deg, #6f42c1 0%, #8e44ad 100%);
+    }
+
+    .text-purple {
+        color: var(--dark-purple);
+    }
+
+    .bg-purple-gradient {
+        background: var(--purple-gradient);
+    }
+
+    .bg-purple-light {
+        background-color: var(--soft-purple-bg);
+    }
+
+    .edit-card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .edit-icon-bg {
+        width: 45px;
+        height: 45px;
+        background: rgba(255,255,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+    }
+
+    .custom-input, .custom-select-purple, .input-group-text, .form-control {
+        border: 2px solid #eee1f7;
+        border-radius: 8px;
+        padding: 10px 12px;
+        transition: all 0.3s;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 0.25rem rgba(111, 66, 193, 0.1);
+        }
+
+    .btn-purple {
+        background-color: var(--primary-purple);
+        color: white;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn-purple:hover {
+            background-color: var(--dark-purple);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .btn-outline-purple {
+        border: 2px solid var(--primary-purple);
+        color: var(--primary-purple);
+        font-weight: 600;
+        border-radius: 8px;
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

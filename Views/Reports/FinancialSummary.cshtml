@@ -1,0 +1,235 @@
+@model ZealEducationManager.ViewModels.FinancialSummaryViewModel
+
+@{
+    ViewData["Title"] = "Financial Summary";
+}
+
+<style>
+    :root {
+        --primary-purple: #6f42c1;
+        --dark-purple: #4b2270;
+        --soft-purple-bg: #f8f7ff;
+        --accent-purple: #9d72e9;
+    }
+
+    /* Header Section */
+    .finance-header {
+        background: linear-gradient(135deg, var(--dark-purple), var(--primary-purple));
+        padding: 30px;
+        border-radius: 20px;
+        color: white;
+        box-shadow: 0 10px 25px rgba(111, 66, 193, 0.2);
+    }
+
+    /* Filter Card */
+    .filter-card {
+        border: none;
+        border-radius: 15px;
+        background: white;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        border-left: 5px solid var(--accent-purple);
+    }
+
+    /* Glossy Stat Cards */
+    .summary-card {
+        border: none;
+        border-radius: 18px;
+        padding: 22px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        transition: 0.3s;
+    }
+
+    .summary-card:hover { transform: translateY(-5px); }
+    .bg-revenue { background: linear-gradient(45deg, #6f42c1, #a18cd1); }
+    .bg-fines { background: linear-gradient(45deg, #4facfe, #00f2fe); }
+    .bg-due { background: linear-gradient(45deg, #f093fb, #f5576c); }
+    .bg-count { background: linear-gradient(45deg, #434343, #000000); }
+
+    .summary-label { opacity: 0.85; font-size: 0.8rem; text-transform: uppercase; font-weight: 600; }
+    .summary-value { font-size: 1.6rem; font-weight: 800; display: block; margin-top: 5px; }
+
+    /* Tables */
+    .data-card {
+        border: none;
+        border-radius: 20px;
+        background: white;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        margin-bottom: 30px;
+    }
+
+    .data-card-header {
+        background-color: white;
+        padding: 20px;
+        border-bottom: 1px solid #f0f0f0;
+        border-radius: 20px 20px 0 0;
+        font-weight: 700;
+        color: var(--dark-purple);
+    }
+
+    .custom-table thead th {
+        background-color: var(--soft-purple-bg);
+        color: var(--primary-purple);
+        border: none;
+        padding: 15px;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+    }
+
+    .custom-table td { padding: 15px; vertical-align: middle; }
+    
+    .month-pill {
+        background: var(--soft-purple-bg);
+        color: var(--primary-purple);
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+    .total-row {
+        background-color: var(--soft-purple-bg) !important;
+        font-weight: 800;
+        color: var(--dark-purple);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="finance-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 fw-bold"><i class="fas fa-chart-line me-2"></i>Financial Insights</h2>
+            <p class="mb-0 opacity-75">Yearly revenue analysis and growth tracking</p>
+        </div>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-light rounded-pill px-4 fw-bold text-primary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <div class="filter-card card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="FinancialSummary" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-muted small">FISCAL YEAR</label>
+                    <select name="year" class="form-select border-0 bg-light rounded-3">
+                        @foreach (var year in ViewBag.Years)
+                        {
+                            <option value="@year.Value" selected="@year.Selected">@year.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold shadow-sm">
+                        <i class="fas fa-sync me-1"></i> Update
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-4 g-3">
+        <div class="col-md-3">
+            <div class="summary-card bg-revenue">
+                <span class="summary-label">Fees Collected</span>
+                <span class="summary-value">₹@Model.TotalFeesCollected.ToString("N2")</span>
+                <i class="fas fa-wallet position-absolute opacity-25" style="right:15px; top:15px; font-size: 2rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card bg-fines">
+                <span class="summary-label">Fines Collected</span>
+                <span class="summary-value">₹@Model.TotalFinesCollected.ToString("N2")</span>
+                <i class="fas fa-hand-holding-usd position-absolute opacity-25" style="right:15px; top:15px; font-size: 2rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card bg-due">
+                <span class="summary-label">Total Outstanding</span>
+                <span class="summary-value">₹@Model.TotalOutstanding.ToString("N2")</span>
+                <i class="fas fa-exclamation-triangle position-absolute opacity-25" style="right:15px; top:15px; font-size: 2rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card bg-count">
+                <span class="summary-label">Total Transactions</span>
+                <span class="summary-value">@Model.TotalPayments</span>
+                <i class="fas fa-receipt position-absolute opacity-25" style="right:15px; top:15px; font-size: 2rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7">
+            @if (Model.MonthlyRevenues.Any())
+            {
+                <div class="data-card card">
+                    <div class="data-card-header">
+                        <i class="fas fa-calendar-alt me-2 text-primary"></i>Monthly Revenue Breakdown
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table custom-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Revenue</th>
+                                    <th>Txns</th>
+                                    <th>Avg/Txn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var revenue in Model.MonthlyRevenues)
+                                {
+                                    <tr>
+                                        <td><span class="month-pill">@revenue.MonthName @revenue.Year</span></td>
+                                        <td class="fw-bold text-dark">₹@revenue.TotalAmount.ToString("N0")</td>
+                                        <td>@revenue.PaymentCount</td>
+                                        <td class="text-muted">₹@((revenue.TotalAmount / revenue.PaymentCount).ToString("N0"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="total-row">
+                                    <td>GRAND TOTAL</td>
+                                    <td>₹@Model.MonthlyRevenues.Sum(r => r.TotalAmount).ToString("N0")</td>
+                                    <td>@Model.MonthlyRevenues.Sum(r => r.PaymentCount)</td>
+                                    <td>-</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-5">
+            @if (Model.CourseRevenues.Any())
+            {
+                <div class="data-card card">
+                    <div class="data-card-header">
+                        <i class="fas fa-graduation-cap me-2 text-primary"></i>Top Courses by Revenue
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table custom-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Total (₹)</th>
+                                    <th>Avg/Std</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var course in Model.CourseRevenues)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@course.CourseName</td>
+                                        <td class="text-success fw-bold">@course.TotalRevenue.ToString("N0")</td>
+                                        <td class="small">₹@((course.TotalRevenue / course.StudentCount).ToString("N0"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
